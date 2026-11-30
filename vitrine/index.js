@@ -1,5 +1,17 @@
 window.VITRINE = [
  {
+  "slug": "film-fmx35nojmtsb",
+  "film": true,
+  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmx35nql1z7fz.mp4",
+  "titre": "Mon Baptême",
+  "type": "Film vidéo",
+  "vignette": "medias/films/fmx35nojmtsb.jpg",
+  "auteur": "Rova",
+  "equipe": "filmmx35nql1z7fz",
+  "projet": "5uytpwty",
+  "date": "2026-11-30"
+ },
+ {
   "slug": "film-fmwyv1i5y840",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmwyv1juz0cq9.mp4",
