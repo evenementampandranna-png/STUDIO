@@ -3,7 +3,7 @@
  "slug": "invitation-a-notre-confirmatio-scn7",
  "version": 1,
  "cree": "2026-12-01T11:33:24.313Z",
- "modifie": "2026-12-02T07:51:10.574Z",
+ "modifie": "2026-12-02T09:19:17.867Z",
  "fiche": {
   "titre": "INVITATION À NOTRE CONFIRMATION",
   "type": "confirmation",
@@ -607,12 +607,12 @@
   }
  ],
  "livraison": {
-  "demo": "2026-12-02T07:47:56.381Z",
+  "demo": "2026-12-02T09:19:17.866Z",
   "paye": false
  },
  "liens": {},
  "publication": {
-  "date": "2026-12-02T09:19:12.555Z",
+  "date": "2026-12-02T09:26:52.212Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
@@ -623,7 +623,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-02T09:19:12.555Z",
+  "date": "2026-12-02T09:26:52.216Z",
   "studio": "Studio d'invitations"
  }
 }
