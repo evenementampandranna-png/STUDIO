@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020940"></script>
-<script src="../moteur/moteur.js?v=202612020940"></script>
-<script src="../moteur/fabrique.js?v=202612020940"></script>
-<script src="../moteur/base.js?v=202612020940"></script>
+<script src="../config.js?v=202612020952"></script>
+<script src="../moteur/moteur.js?v=202612020952"></script>
+<script src="../moteur/fabrique.js?v=202612020952"></script>
+<script src="../moteur/base.js?v=202612020952"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -157,6 +157,11 @@
   // Familles ajoutées ensuite par l'organisateur (espace organisateur) : lues dans la base
   if (code && sbConf) { try { const f = await Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: code }); if (f) famille = Object.assign({}, famille || {}, f); } catch (e) { console.warn('Base', e); } }
   if (apercu && q.get('test') === '1') famille = { code: 'TEST', nom: 'Fianakaviana Rakoto', places: 4, adultes: 2, enfants: 2 };
+  // démo envoyée au client : exactement comme l'aperçu du studio (famille test, confirmation et remerciement pour tous)
+  if (projet.demo && typeof projet.demo === 'object') {
+    projet = Fabrique.confirmationPourTous(projet);
+    if (!famille) { const k = Object.keys(projet.liens || {})[0]; famille = k ? Object.assign({ code: k }, projet.liens[k]) : { code: 'TEST', nom: 'Fianakaviana Rakoto', places: 4, adultes: 2, enfants: 2 }; }
+  }
 
   /* ---- Date limite ---- */
   const clos = fiche.date_limite && Date.now() > Date.parse(fiche.date_limite + 'T23:59:59+03:00');
