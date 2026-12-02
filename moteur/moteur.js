@@ -346,6 +346,7 @@
       this.mode = opts.mode || 'invitation';      // 'invitation' | 'edition' | 'rendu'
       this.resolveur = opts.resolveur || null;     // async (src) => url
       this.onAction = opts.onAction || null;
+      this.maxGeneral = Number(opts.maxGeneral) || 0;   // lien général : nombre de personnes maximum par réponse (réglé par l'organisateur)
       this.onFin = opts.onFin || function () {};
       this.onTemps = opts.onTemps || function () {};
       this.famille = opts.famille || null;
@@ -1049,12 +1050,14 @@
               const autre = champ === 'adultes' ? 'enfants' : champ === 'enfants' ? 'adultes' : null;
               if (autre) max = Math.min(max, Number(fa.places) - (Number(this.form[autre]) || 0));
             }
+            if (this.maxGeneral) { const autre = champ === 'adultes' ? 'enfants' : champ === 'enfants' ? 'adultes' : null; max = Math.min(max, this.maxGeneral - (autre ? Number(this.form[autre]) || 0 : 0)); }
             return Math.max(0, max);
           };
           // − / + : marchent partout (aussi dans l'aperçu du studio) ; au maximum, on montre pourquoi
           const signaler = () => { el.classList.remove('mt-max'); void el.offsetWidth; el.classList.add('mt-max'); const places = this.famille && Number(this.famille.places);
             const prevu = this.famille ? (champ === 'adultes' ? this.famille.prevus_adultes : champ === 'enfants' ? this.famille.prevus_enfants : null) : null;
             if (prevu != null && prevu !== '') { const lib = el.querySelector('.mt-lib'); const ancien = lib.textContent; lib.textContent = champ === 'enfants' ? (lang === 'mg' ? `Ankizy ${prevu} ihany no nasaina` : lang === 'fr' ? `${prevu} enfant(s) invité(s)` : `${prevu} child(ren) invited`) : (lang === 'mg' ? `Olon-dehibe ${prevu} ihany no nasaina` : lang === 'fr' ? `${prevu} adulte(s) invité(s)` : `${prevu} adult(s) invited`); clearTimeout(el._t); el._t = setTimeout(() => { lib.textContent = ancien; }, 1600); }
+            else if (this.maxGeneral) { const lib = el.querySelector('.mt-lib'); const ancien = lib.textContent; lib.textContent = (lang === 'mg' ? `Olona ${this.maxGeneral} ihany isaky ny valiny` : lang === 'fr' ? `${this.maxGeneral} personne(s) au plus` : `${this.maxGeneral} people at most`); clearTimeout(el._t); el._t = setTimeout(() => { lib.textContent = ancien; }, 1600); }
             else if (places) { const lib = el.querySelector('.mt-lib'); const ancien = lib.textContent; lib.textContent = (lang === 'mg' ? `Toerana ${places} ihany` : lang === 'fr' ? `${places} place(s) en tout` : `${places} seat(s) in total`); clearTimeout(el._t); el._t = setTimeout(() => { lib.textContent = ancien; }, 1600); } };
           ['pointerdown', 'mousedown'].forEach(n => el.addEventListener(n, ev => ev.stopPropagation()));
           el.querySelector('.mt-moins').addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); this.form[champ] = Math.max(min, (Number(this.form[champ]) || 0) - 1); maj(); });

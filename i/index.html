@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612021618"></script>
-<script src="../moteur/moteur.js?v=202612021618"></script>
-<script src="../moteur/fabrique.js?v=202612021618"></script>
-<script src="../moteur/base.js?v=202612021618"></script>
+<script src="../config.js?v=202612021650"></script>
+<script src="../moteur/moteur.js?v=202612021650"></script>
+<script src="../moteur/fabrique.js?v=202612021650"></script>
+<script src="../moteur/base.js?v=202612021650"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -218,8 +218,15 @@
   }
   // démo avec espace organisateur de test : l'invitation s'affiche exactement comme l'original (textes « famille » compris),
   // mais la réponse passe par le lien général (nom demandé) pour arriver dans l'espace organisateur de test
-  const familleAffichee = famille || (projet.demo && typeof projet.demo === 'object' ? { code: 'TEST', nom: 'Fianakaviana Rakoto', places: 4, adultes: 2, enfants: 2 } : null);
-  const moteur = new Moteur($('#scene'), { resolveur: resoudre, mode: 'invitation', famille: familleAffichee, onAction });
+  // lien général : réglage de l'organisateur (nombre de personnes demandé avec un maximum, ou juste « vient / ne vient pas »)
+  let REG_LG = { mode: 'libre', max: 0 };
+  if (!famille && sbConf) {
+    try { const r = await Promise.race([Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: '__lg' }), new Promise(ok => setTimeout(() => ok(null), 3000))]); if (r) REG_LG = { mode: r.categorie === 'aucun' ? 'aucun' : 'libre', max: Number(r.places) || 0 }; } catch (e) {}
+    if (REG_LG.mode === 'aucun') (projet.plans || []).forEach(p => { p.calques = (p.calques || []).filter(c => c.type !== 'compteur'); });
+  }
+  const aCompteurs = (projet.plans || []).some(p => (p.calques || []).some(c => c.type === 'compteur'));
+  const familleAffichee = famille || (projet.demo && typeof projet.demo === 'object' ? { code: 'TEST', nom: 'Fianakaviana Rakoto', places: REG_LG.max || 20, adultes: 1, enfants: 0 } : null);
+  const moteur = new Moteur($('#scene'), { resolveur: resoudre, mode: 'invitation', famille: familleAffichee, onAction, maxGeneral: famille ? 0 : REG_LG.max });
   await moteur.setProjet(projet);
   moteurPret = moteur; moteur.changerLangue(LG);
   if (projet.demo && typeof projet.demo === 'object') {   // démo envoyée au client (pas les modèles de la vitrine)
@@ -370,9 +377,8 @@
       }
       if (!famille && sbConf && !form.nom) {
         // réglage de l'organisateur pour le lien général : nombre de personnes demandé (avec un maximum) ou non
-        let lg = { mode: 'libre', max: 0 };
-        try { const r = await Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: '__lg' }); if (r) lg = { mode: r.categorie === 'aucun' ? 'aucun' : 'libre', max: Number(r.places) || 0 }; } catch (e) {}
-        const demanderNb = oui && lg.mode !== 'aucun', maxi = lg.max;
+        const lg = REG_LG;
+        const demanderNb = oui && lg.mode !== 'aucun' && !aCompteurs, maxi = lg.max;   // l'invitation a déjà ses compteurs : on ne redemande pas
         let deja = ''; try { deja = localStorage.getItem('inv.nom') || ''; } catch (e) {}
         const nom = await new Promise(res => {
           bandeau(`<b>${tr('Iza no anaranareo?', 'Votre nom ?', 'Your name?')}</b><div class="muet-b" style="font-size:15px;margin-top:2px">${tr('Soraty, dia safidio ny anaranareo raha miseho', 'Tapez-le, puis choisissez-le s\'il apparaît', 'Type it, then pick it if it appears')}</div>
@@ -395,7 +401,7 @@
           const ok = () => { const v = i.value.trim(); if (!v) return i.focus(); try { localStorage.setItem('inv.nom', v); } catch (e) {}
             if (oui && $('#inv-adultes')) { form.adultes = Math.max(1, Number($('#inv-adultes').value) || 1); form.enfants = Math.max(0, Number($('#inv-enfants').value) || 0);
               if (maxi && form.adultes + form.enfants > maxi) { form.enfants = Math.max(0, maxi - form.adultes); form.adultes = Math.min(form.adultes, maxi); } }
-            if (oui && !demanderNb) { form.adultes = 1; form.enfants = 0; }
+            if (oui && lg.mode === 'aucun') { form.adultes = 1; form.enfants = 0; }
             if (!oui) { form.adultes = 0; form.enfants = 0; }
             res(choisi && choisi.nom === v ? choisi : { nom: v }); };
           $('#inv-nom-ok').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); };
@@ -409,6 +415,11 @@
           moteur.famille = famille;
         }
         form.nom = nom.nom;
+      }
+      if (!famille && sbConf) {
+        if (!oui) { form.adultes = 0; form.enfants = 0; }
+        else if (REG_LG.mode === 'aucun') { form.adultes = 1; form.enfants = 0; }
+        else if (REG_LG.max) { form.adultes = Math.min(Number(form.adultes) || 1, REG_LG.max); form.enfants = Math.max(0, Math.min(Number(form.enfants) || 0, REG_LG.max - form.adultes)); }
       }
       const ok = await enregistrer(oui, form);
       if (ok === 'places') { bandeau(`<b>${tr('Mihoatra ny toerana natokana ho anareo', 'Trop de personnes', 'Too many people')}</b><div style="margin-top:6px">${tr('Toerana ' + (famille.places || '') + ' no natokana ho an\'ny fianakavianareo.', (famille.places || '') + ' place(s) prévue(s) pour votre famille.', (famille.places || '') + ' seat(s) reserved for your family.')}</div><div class="actions"><button data-fermer>OK</button></div>`); return; }
