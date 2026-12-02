@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612021241"></script>
-<script src="../moteur/moteur.js?v=202612021241"></script>
-<script src="../moteur/fabrique.js?v=202612021241"></script>
-<script src="../moteur/base.js?v=202612021241"></script>
+<script src="../config.js?v=202612021605"></script>
+<script src="../moteur/moteur.js?v=202612021605"></script>
+<script src="../moteur/fabrique.js?v=202612021605"></script>
+<script src="../moteur/base.js?v=202612021605"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -374,6 +374,8 @@
           bandeau(`<b>${tr('Iza no anaranareo?', 'Votre nom ?', 'Your name?')}</b><div class="muet-b" style="font-size:15px;margin-top:2px">${tr('Soraty, dia safidio ny anaranareo raha miseho', 'Tapez-le, puis choisissez-le s\'il apparaît', 'Type it, then pick it if it appears')}</div>
             <div style="margin-top:8px"><input id="inv-nom" autocomplete="off" value="${deja.replace(/"/g, '&quot;')}" placeholder="${tr('Ohatra : Fianakaviana Rakoto', 'Ex. : Famille Rakoto', 'E.g. Rakoto family')}" style="width:100%;font:inherit;padding:10px 12px;border:1.5px solid #c9b8a8;border-radius:12px"></div>
             <div id="inv-sugg" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+            ${oui ? `<div style="margin-top:10px;font-size:15px"><b>${tr('Firy no ho avy?', 'Combien serez-vous ?', 'How many of you?')}</b></div>
+            <div style="display:flex;gap:10px;margin-top:6px">${[['adultes', tr('Lehibe', 'Adultes', 'Adults'), Math.max(1, Number(form.adultes) || 1)], ['enfants', tr('Ankizy', 'Enfants', 'Children'), Number(form.enfants) || 0]].map(([k, t, v]) => `<label style="flex:1;font-size:14px">${t}<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><button type="button" data-moins="${k}" style="flex:none;width:40px;padding:8px 0">−</button><input id="inv-${k}" type="number" min="0" max="99" value="${v}" style="width:100%;text-align:center;font:inherit;padding:8px 4px;border:1.5px solid #c9b8a8;border-radius:12px"><button type="button" data-plus="${k}" style="flex:none;width:40px;padding:8px 0">+</button></div></label>`).join('')}</div>` : ''}
             <div class="actions"><button class="plein" id="inv-nom-ok" style="background:var(--vin);color:#fff">${tr('Alefa', 'Envoyer', 'Send')}</button><button data-fermer>${tr('Hidio', 'Fermer', 'Close')}</button></div>`);
           const i = $('#inv-nom'), sug = $('#inv-sugg'); setTimeout(() => i.focus(), 50);
           let choisi = null, minu = null;
@@ -384,7 +386,11 @@
             sug.querySelectorAll('button').forEach(b => b.onclick = () => { choisi = l[Number(b.dataset.k)]; i.value = choisi.nom; sug.innerHTML = `<div style="font-size:15px;color:#2e7d32">✓ ${tr('Hita ao amin\'ny lisitra', 'Trouvé dans la liste des invités', 'Found in the guest list')}</div>`; });
           }, 300); };
           i.oninput = chercher; if (i.value) chercher();
-          const ok = () => { const v = i.value.trim(); if (!v) return i.focus(); try { localStorage.setItem('inv.nom', v); } catch (e) {} res(choisi && choisi.nom === v ? choisi : { nom: v }); };
+          document.querySelectorAll('#bandeau [data-moins], #bandeau [data-plus]').forEach(b => b.onclick = () => { const k = b.dataset.moins || b.dataset.plus, e = $('#inv-' + k); e.value = Math.max(k === 'adultes' ? 1 : 0, (Number(e.value) || 0) + (b.dataset.plus ? 1 : -1)); });
+          const ok = () => { const v = i.value.trim(); if (!v) return i.focus(); try { localStorage.setItem('inv.nom', v); } catch (e) {}
+            if (oui && $('#inv-adultes')) { form.adultes = Math.max(1, Number($('#inv-adultes').value) || 1); form.enfants = Math.max(0, Number($('#inv-enfants').value) || 0); }
+            if (!oui) { form.adultes = 0; form.enfants = 0; }
+            res(choisi && choisi.nom === v ? choisi : { nom: v }); };
           $('#inv-nom-ok').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); };
           document.querySelector('#bandeau [data-fermer]').addEventListener('click', () => res(null));
         });
