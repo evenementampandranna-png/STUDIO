@@ -1,5 +1,5 @@
 {
- "id": "kac5av2n",
+ "id": "kac5av2n-demo",
  "cree": "2026-11-02T05:47:01.025Z",
  "slug": "notre-mariage-0evs-kac5",
  "fiche": {
@@ -1135,7 +1135,7 @@
   "police_texte": "Cormorant Garamond",
   "police_titre": "Great Vibes"
  },
- "modifie": "2026-12-02T06:25:57.806Z",
+ "modifie": "2026-12-02T07:28:02.965Z",
  "musique": {
   "nom": "WhatsApp Audio 2026-11-02 at 14.22.58.mpeg",
   "src": "medias/eq-mvz70fg5bj8dq.mp3",
@@ -1149,19 +1149,29 @@
   "h": []
  },
  "livraison": {
-  "demo": "2026-12-02T06:25:57.806Z"
+  "demo": "2026-12-02T06:43:39.617Z",
+  "finale": "2026-12-02T07:28:02.965Z"
  },
+ "client": {
+  "nom": "",
+  "telephone": ""
+ },
+ "reponses_generales": [],
+ "publie": "2026-12-02T07:28:02.965Z",
  "liens": {},
  "publication": {
-  "date": "2026-12-02T06:43:34.707Z",
+  "date": "2026-12-02T07:44:22.396Z",
   "firebase": null,
-  "supabase": null
+  "supabase": {
+   "url": "https://wckwwupnidcnufnlclbw.supabase.co",
+   "anon": "sb_publishable_VzdoRK9u8WvDk1cZ6sIQZQ_qcxHeCZX"
+  }
  },
  "langues": [
   "fr"
  ],
  "demo": {
-  "date": "2026-12-02T06:43:34.708Z",
+  "date": "2026-12-02T07:44:22.397Z",
   "studio": "Studio d'invitations"
  }
 }
