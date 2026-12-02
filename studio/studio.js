@@ -815,6 +815,10 @@
   /* ================= Nouveautés : affichées à chaque mise à jour ================= */
   // À chaque mise à jour du studio, ajouter une entrée EN HAUT de cette liste (identifiant = date-numéro).
   const NOUVEAUTES = [
+    { id: '2026-12-02-1', date: '2 décembre 2026', titre: 'Description de l\'événement, démo 2 jours, nouveaux tarifs', points: [
+      '🎬 Avant de fabriquer un film, on choisit le <b>type d\'événement</b> (mariage, fiançailles, anniversaire, baptême…) et on écrit une <b>description</b> : le film se range tout seul dans la bonne catégorie du site.',
+      '📦 Le lien de <b>démo</b> envoyé au client est valable <b>2 jours</b> (« Republier la démo » le prolonge).',
+      'Tarifs : 100 000 Ar sur modèle, 150 000 Ar personnalisée.'] },
     { id: '2026-11-26-1', date: '26 novembre 2026', titre: '« Publié » toujours juste', points: [
       '🎬 Vidéos : « ✓ publié sur le site » est vérifié dans la liste réelle du site, pour les films de l\'équipe comme pour ceux de cet ordinateur.',
       'Publier un film ne retire plus un autre film qui porte le même titre (deux clients peuvent avoir « INVITATION DE MARIAGE ») : seule une nouvelle version de la même invitation remplace l\'ancienne.'] },
@@ -943,7 +947,7 @@
       'Commandes → Conditions de la vitrine : e-mail, <b>tarifs</b>, <b>prix par défaut</b> et <b>prix de chaque modèle</b> modifiables.',
       'Plans → 🌐 Traduire : <b>⚡ Traduire automatiquement</b> en un clic vers les langues cochées ; l\'invité change de langue avec le bouton 🌐.'] },
     { id: '2026-11-11-11', date: '11 novembre 2026', titre: 'Site : menu, tarifs, WhatsApp', points: [
-      'Site : <b>menu</b> en haut (☰ sur téléphone), section <b>Tarifs</b> : 50 000 Ar sur modèle (vidéo, textes, photos changés), 100 000 Ar personnalisée.',
+      'Site : <b>menu</b> en haut (☰ sur téléphone), section <b>Tarifs</b> : 100 000 Ar sur modèle (vidéo, textes, photos changés), 150 000 Ar personnalisée.',
       'Boutons <b>WhatsApp</b> partout (menu, tarifs, contact, bouton flottant) dès que le numéro est mis dans Commandes → Conditions de la vitrine.',
       'Espace organisateur : le <b>lien personnel</b> de la famille est visible dans la fenêtre « Ajouter / Modifier ».'] },
     { id: '2026-11-11-10', date: '11 novembre 2026', titre: 'Lien de chaque famille', points: [
@@ -3735,6 +3739,26 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
   // MP3 et M4A/AAC sont gardés tels quels. Les autres (WAV, FLAC, OGG, OPUS, AIFF, vidéo…) sont décodés
   // par le navigateur puis réencodés en MP3 (lisible sur tous les téléphones).
   async function chargerScript(url) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = () => ko(new Error('Encodeur MP3 indisponible (connexion ?)')); document.head.appendChild(s); }); }
+  // Avant de fabriquer un film : l'événement doit être décrit (catégorie du site + description courte)
+  const CATEGORIES_EVT = [['mariage', 'Mariage'], ['fiancailles', 'Fiançailles (vodiondry, fanasana)'], ['anniversaire', 'Anniversaire'], ['bapteme', 'Baptême / communion'], ['autre', 'Autre événement']];
+  function categorieDevinee(p) { const t = String((p.fiche.titre || '') + ' ' + (p.fiche.type || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return /mariage|mariazy|wedding|fanambadi|nikah|matrimon/.test(t) ? 'mariage' : /fianc|fanasana|vodiondry|engagement/.test(t) ? 'fiancailles' : /anniv|birthday|faha|sweet|\bans\b|taona/.test(t) ? 'anniversaire' : /bapt|batemy|communion/.test(t) ? 'bapteme' : ''; }
+  function decrireEvenement(p) {
+    return new Promise(ok => {
+      let fait = false;
+      modale(`<h2>Décrivez l'événement</h2><p class="muet">Obligatoire avant de fabriquer le film : il sert à ranger le film dans la bonne catégorie du site et à le retrouver dans 🎬 Vidéos.</p>
+        <label class="champ">Type d'événement<select id="de-cat"><option value="">— Choisir —</option>${CATEGORIES_EVT.map(([k, n]) => `<option value="${k}" ${(p.fiche.categorie || categorieDevinee(p)) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="champ">Description de l'événement (au moins 10 caractères)<textarea id="de-desc" rows="3" placeholder="Ex. : Mariage de Hery et Fanja, thème doré et blanc, cérémonie à Ivato">${esc(p.fiche.description || '')}</textarea></label>
+        <div class="ligne"><button class="btn plein" id="de-ok">Continuer et fabriquer le film</button><span class="muet" id="de-err"></span></div>`, (m, fermer) => {
+        modale._fermer = () => { if (!fait) ok(false); };
+        $('#de-ok', m).onclick = () => {
+          const c = $('#de-cat', m).value, d = $('#de-desc', m).value.trim();
+          if (!c) return $('#de-err', m).textContent = 'Choisissez le type d\'événement';
+          if (d.length < 10) return $('#de-err', m).textContent = 'Écrivez une description (au moins 10 caractères)';
+          p.fiche.categorie = c; p.fiche.description = d; enregistrer(p); fait = true; fermer(); ok(true);
+        };
+      });
+    });
+  }
   /* ---------- Musique : droits d'auteur ----------
      1) étiquettes du fichier (artiste, titre, maison de disques) ; 2) reconnaissance AudD (si une clé est enregistrée dans Réglages).
      Résultat gardé dans p.musique.droits = { statut: 'protege' | 'probable' | 'non_reconnu' | 'inconnu', artiste, titre, label, source, autorise } */
@@ -3780,8 +3804,8 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
     return res;
   }
   const droitsAlerte = d => !!d && (d.statut === 'protege' || d.statut === 'probable') && !d.autorise;
-  const droitsTexte = (d, projet) => (d && d.statut) || projet ? 'droits:' + JSON.stringify({ s: (d && d.statut) || '', a: (d && d.artiste) || '', t: (d && d.titre) || '', ok: !!(d && d.autorise), p: projet || '' }).slice(0, 900) : '';
-  const droitsDe = it => { try { const m = String(it && it.description || '').match(/^droits:(.*)$/); if (!m) return null; const j = JSON.parse(m[1]); return { statut: j.s, artiste: j.a, titre: j.t, autorise: j.ok, projet: j.p || '' }; } catch (e) { return null; } };
+  const droitsTexte = (d, projet) => { const pr = projet && projets[projet]; const c = pr ? pr.fiche.categorie || '' : '', de = pr ? String(pr.fiche.description || '').slice(0, 300) : ''; return (d && d.statut) || projet ? 'droits:' + JSON.stringify({ s: (d && d.statut) || '', a: (d && d.artiste) || '', t: (d && d.titre) || '', ok: !!(d && d.autorise), p: projet || '', c, d: de }).slice(0, 1400) : ''; };
+  const droitsDe = it => { try { const m = String(it && it.description || '').match(/^droits:(.*)$/); if (!m) return null; const j = JSON.parse(m[1]); return { statut: j.s, artiste: j.a, titre: j.t, autorise: j.ok, projet: j.p || '', categorie: j.c || '', description: j.d || '' }; } catch (e) { return null; } };
   function blocDroits(d) {
     if (!d) return '';
     const qui = [d.artiste, d.titre].filter(Boolean).join(' — ') + (d.label ? ' (' + d.label + ')' : '');
@@ -4715,7 +4739,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     if (/^data:/.test(f.vignette || '')) { vignette = 'medias/films/' + f.id + '.jpg'; await GitHub.envoyer(vignette, dataURLversBlob(f.vignette), 'Vignette ' + f.titre); }
     const eid = (Films.liste().find(x => x.id === f.id) || f).equipe_id;
     const index = (await lireVitrine()).filter(x => x.slug !== 'film-' + f.id && !(eid && (x.slug === 'film-' + eid || x.equipe === eid)));
-    index.unshift({ slug: 'film-' + f.id, film: true, video: chemin, titre: f.titre, type: 'Film vidéo', vignette, auteur: f.auteur || '', equipe: eid || '', projet: f.projet || '', date: new Date().toISOString().slice(0, 10) });
+    index.unshift({ slug: 'film-' + f.id, film: true, video: chemin, titre: f.titre, type: 'Film vidéo', vignette, auteur: f.auteur || '', equipe: eid || '', projet: f.projet || '', categorie: (projets[f.projet] && projets[f.projet].fiche.categorie) || '', description: (projets[f.projet] && projets[f.projet].fiche.description) || '', date: new Date().toISOString().slice(0, 10) });
     await ecrireVitrine(index, 'Vitrine : film ' + f.titre);
     Films.maj(f.id, { site: new Date().toISOString() });
   }
@@ -5004,7 +5028,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     const autres = new Set(Films.liste().filter(x => x.equipe_id === f.id).map(x => 'film-' + x.id));   // le même film publié depuis l'ordinateur
     const monProjet = (droitsDe(f) || {}).projet;   // nouvelle version de la même invitation : remplace l'ancienne (jamais un autre client au même titre)
     const index = (await lireVitrine()).filter(x => x.slug !== 'film-' + f.id && !autres.has(x.slug) && x.equipe !== f.id && !(monProjet && x.film && x.projet === monProjet));
-    index.unshift({ slug: 'film-' + f.id, film: true, video: chemin, titre: (f.evenement || f.nom.replace(/^Film — /, '')), type: 'Film vidéo', vignette, auteur: f.auteur || '', equipe: f.id, projet: monProjet || '', date: new Date().toISOString().slice(0, 10) });
+    index.unshift({ slug: 'film-' + f.id, film: true, video: chemin, titre: (f.evenement || f.nom.replace(/^Film — /, '')), type: 'Film vidéo', vignette, auteur: f.auteur || '', equipe: f.id, projet: monProjet || '', categorie: (droitsDe(f) || {}).categorie || '', description: (droitsDe(f) || {}).description || '', date: new Date().toISOString().slice(0, 10) });
     suivi && suivi('Ajout à la rubrique…');
     await ecrireVitrine(index, 'Vitrine : film ' + f.nom);
   }
@@ -5182,6 +5206,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     };
     $('#film').onclick = async () => {
       if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Ce navigateur ne sait pas enregistrer : utilisez Chrome sur ordinateur');
+      if (!(p.fiche.categorie && String(p.fiche.description || '').trim().length >= 10)) { if (!(await decrireEvenement(p))) return; }
       if (p.musique && droitsAlerte(p.musique.droits) && !confirm('⚠ La musique « ' + ([p.musique.droits.artiste, p.musique.droits.titre].filter(Boolean).join(' — ') || p.musique.nom) + ' » est probablement protégée par le droit d\'auteur.\n\nLe film pourra être coupé ou bloqué sur Facebook, Instagram, TikTok, YouTube, et ne pourra pas être publié sur le site sans autorisation.\n\nFabriquer le film quand même ?')) return;
       const b = $('#film'); b.disabled = true; $('#film-etat').textContent = 'Fabrication du film…'; const t0 = Date.now();
       try {
@@ -5500,7 +5525,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     return `<div class="carte pile carte-livraison"><h3>📦 Livraison au client${p.commande ? ' · commande ' + esc(p.commande) : ''}</h3>
       <div class="deux"><label class="champ">Client<input type="text" id="lv-nom" value="${esc((p.client || {}).nom || '')}" placeholder="Nom du client"></label><label class="champ">WhatsApp du client<input type="text" id="lv-tel" value="${esc((p.client || {}).telephone || '')}" placeholder="034 00 000 00"></label></div>
       <ol class="etat-liste">
-        <li class="${L.demo ? 'fait' : ''}"><b>Démo</b> : invitation marquée « DÉMO », réponses désactivées, pour validation. ${L.demo ? '✓ envoyée le ' + esc(new Date(L.demo).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}
+        <li class="${L.demo ? 'fait' : ''}"><b>Démo</b> : invitation marquée « DÉMO », réponses désactivées, pour validation. Le lien est <b>valable 2 jours</b> (« Republier la démo » le prolonge). ${L.demo ? '✓ envoyée le ' + esc(new Date(L.demo).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (Date.now() - Date.parse(L.demo) > 2 * 864e5 ? ' · <b style="color:#b3261e">lien expiré</b>' : ' · expire le ' + esc(new Date(Date.parse(L.demo) + 2 * 864e5).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))) : ''}
           <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-demo" ${pret ? '' : 'disabled'}>${L.demo ? 'Republier la démo' : 'Publier la démo'}</button><button class="btn petit" id="lv-film-demo">🎬 Film démo (filigrane)</button>${L.demo ? `<a class="btn petit" target="_blank" href="${esc(lienDemo(p))}">Voir la démo ↗</a><button class="btn petit" id="lv-wa-demo">💬 Envoyer la démo au client</button>` : ''}</div></li>
         <li class="${L.finale ? 'fait' : ''}"><b>Version finale</b> : sans filigrane, réponses enregistrées dans la base, avec un <b>code licence</b> personnel (l'invitation ne marche que pour cet événement ; la licence peut être désactivée). ${p.licence ? '🔑 ' + esc(p.licence.code) : ''}
           <label class="cases" style="margin-top:6px"><input type="checkbox" id="lv-paye" ${L.paye ? 'checked' : ''}> Paiement reçu</label>
@@ -5520,7 +5545,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }
       catch (err) { etat('Erreur : ' + err.message); } eng.filigrane = null; bf.disabled = false;
     };
-    const w1 = $('#lv-wa-demo'); if (w1) w1.onclick = () => wa(`Bonjour ${client().nom || ''}, voici la version de démonstration de votre invitation « ${p.fiche.titre} » : ${lienDemo(p)}\nElle est marquée « DÉMO » et les réponses n'y sont pas enregistrées. Dites-nous si tout vous convient ou ce qu'il faut corriger. La version finale vous sera envoyée après le paiement du solde.`);
+    const w1 = $('#lv-wa-demo'); if (w1) w1.onclick = () => wa(`Bonjour ${client().nom || ''}, voici la version de démonstration de votre invitation « ${p.fiche.titre} » : ${lienDemo(p)}\nElle est marquée « DÉMO », les réponses n'y sont pas enregistrées, et le lien est valable 2 jours. Dites-nous si tout vous convient ou ce qu'il faut corriger. La version finale vous sera envoyée après le paiement du solde.`);
     const pa = $('#lv-paye'); if (pa) pa.onchange = () => { p.livraison = Object.assign({}, p.livraison, { paye: pa.checked }); enregistrer(p); if (pa.checked) statut('payee'); };
     const b2 = $('#lv-finale'); if (b2) b2.onclick = async () => {
       if (!$('#lv-paye').checked && !confirm('Le paiement n\'est pas coché comme reçu. Livrer quand même la version finale ?')) return;
@@ -5543,8 +5568,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     try { const r = await fetch(urlSite() + 'vitrine/conditions.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) conditionsVitrine = await r.json(); } catch (e) {}
     const c = Object.assign({}, CONDITIONS_DEFAUT, conditionsVitrine || {});
     const TARIFS_DEF = [
-      { nom: 'Invitation sur modèle', prix: '50 000 Ar', details: ['Un de nos modèles, adapté à votre événement', 'On change la vidéo, les textes et les photos', 'Film + page de confirmation', 'Un lien personnel par famille'], bouton: 'Choisir un modèle', lien: '#modeles' },
-      { nom: 'Invitation personnalisée', prix: '100 000 Ar', vedette: true, details: ['Créée sur mesure pour vous', 'Design, couleurs, animations et musique à votre goût', 'Film + page de confirmation', 'Gestion des invités, plan de tables, export Excel'], bouton: 'Commander sur mesure', libre: true }];
+      { nom: 'Invitation sur modèle', prix: '100 000 Ar', details: ['Un de nos modèles, adapté à votre événement', 'On change la vidéo, les textes et les photos', 'Film + page de confirmation', 'Un lien personnel par famille'], bouton: 'Choisir un modèle', lien: '#modeles' },
+      { nom: 'Invitation personnalisée', prix: '150 000 Ar', vedette: true, details: ['Créée sur mesure pour vous', 'Design, couleurs, animations et musique à votre goût', 'Film + page de confirmation', 'Gestion des invités, plan de tables, export Excel'], bouton: 'Commander sur mesure', libre: true }];
     const tarifs = (c.tarifs && c.tarifs.length ? c.tarifs : TARIFS_DEF).map(t => Object.assign({}, t));
     let modelesVitrine = []; try { modelesVitrine = (await (await fetch(urlSite() + 'vitrine/index.json?v=' + Date.now(), { cache: 'no-store' })).json()).filter(m => !m.film); } catch (e) {}
     const prixM = Object.assign({}, c.prix_modeles || {});

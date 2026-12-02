@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020830"></script>
-<script src="../moteur/moteur.js?v=202612020830"></script>
-<script src="../moteur/fabrique.js?v=202612020830"></script>
-<script src="../moteur/base.js?v=202612020830"></script>
+<script src="../config.js?v=202612020849"></script>
+<script src="../moteur/moteur.js?v=202612020849"></script>
+<script src="../moteur/fabrique.js?v=202612020849"></script>
+<script src="../moteur/base.js?v=202612020849"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -189,6 +189,11 @@
     }
     if (/^(https?:|blob:|data:)/.test(src)) return src;
     return '../' + src;
+  }
+  // lien de démonstration envoyé au client : valable 2 jours
+  if (projet.demo && typeof projet.demo === 'object' && projet.demo.date && Date.now() - Date.parse(projet.demo.date) > 2 * 864e5) {
+    montrerErreur(fiche.langue === 'mg' ? 'Tapitra ny fe-potoanan\'ity lien fanandramana ity (2 andro). Mifandraisa aminay hahazoana lien vaovao.' : 'Ce lien de démonstration a expiré (valable 2 jours). Contactez-nous pour recevoir un nouveau lien.');
+    return;
   }
   const moteur = new Moteur($('#scene'), { resolveur: resoudre, mode: 'invitation', famille, onAction });
   await moteur.setProjet(projet);

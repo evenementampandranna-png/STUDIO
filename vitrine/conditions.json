@@ -38,7 +38,7 @@
  "tarifs": [
   {
    "nom": "Invitation sur modèle",
-   "prix": "50 000 Ar",
+   "prix": "100 000 Ar",
    "details": [
     "Un de nos modèles, adapté à votre événement",
     "On change la vidéo, les textes et les photos",
@@ -50,7 +50,7 @@
   },
   {
    "nom": "Invitation personnalisée",
-   "prix": "100 000 Ar",
+   "prix": "150 000 Ar",
    "vedette": true,
    "details": [
     "Créée sur mesure pour vous",
@@ -62,6 +62,6 @@
    "libre": true
   }
  ],
- "prix_defaut": "50 000 Ar",
+ "prix_defaut": "100 000 Ar",
  "prix_modeles": {}
 }
