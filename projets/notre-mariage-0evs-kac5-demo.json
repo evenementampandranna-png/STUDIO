@@ -1135,7 +1135,7 @@
   "police_texte": "Cormorant Garamond",
   "police_titre": "Great Vibes"
  },
- "modifie": "2026-12-02T06:17:25.024Z",
+ "modifie": "2026-12-02T06:17:55.019Z",
  "musique": {
   "nom": "WhatsApp Audio 2026-11-02 at 14.22.58.mpeg",
   "src": "medias/eq-mvz70fg5bj8dq.mp3",
@@ -1148,9 +1148,12 @@
   "v": [],
   "h": []
  },
+ "livraison": {
+  "demo": "2026-12-02T06:17:55.019Z"
+ },
  "liens": {},
  "publication": {
-  "date": "2026-12-02T06:17:50.250Z",
+  "date": "2026-12-02T06:18:46.323Z",
   "firebase": null,
   "supabase": null
  },
@@ -1158,7 +1161,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-02T06:17:50.250Z",
+  "date": "2026-12-02T06:18:46.323Z",
   "studio": "Studio d'invitations"
  }
 }
