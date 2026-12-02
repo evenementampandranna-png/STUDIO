@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020952"></script>
-<script src="../moteur/moteur.js?v=202612020952"></script>
-<script src="../moteur/fabrique.js?v=202612020952"></script>
-<script src="../moteur/base.js?v=202612020952"></script>
+<script src="../config.js?v=202612021007"></script>
+<script src="../moteur/moteur.js?v=202612021007"></script>
+<script src="../moteur/fabrique.js?v=202612021007"></script>
+<script src="../moteur/base.js?v=202612021007"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -223,6 +223,15 @@
     const bd = document.createElement('div'); bd.id = 'bandeau-demo';
     bd.textContent = fiche.langue === 'mg' ? 'Fanandramana (DÉMO) — tsy voatahiry ny valiny' : 'Version de démonstration — les réponses ne sont pas enregistrées';
     document.body.appendChild(bd);
+    // comme l'aperçu du studio : sans réponse, le film continue tout seul vers le remerciement (10 s)
+    let entree = 0, dejaMerci = false;
+    setInterval(() => {
+      const p = moteur.planCourant();
+      if (!p || p.role !== 'confirmation' || !moteur.lecture) { entree = 0; return; }
+      if (!entree) { entree = Date.now(); return; }
+      const ouvert = $('#bandeau') && $('#bandeau').style.display && $('#bandeau').style.display !== 'none';
+      if (!dejaMerci && !ouvert && Date.now() - entree > 10000) { dejaMerci = true; moteur.allerRemerciement(); setTimeout(() => { dejaMerci = false; entree = 0; }, 2000); }
+    }, 500);
   }
   window.moteurInvitation = moteur;
   $('#btn-langue').style.display = 'block';   // toujours : l'invité peut choisir n'importe quelle langue
