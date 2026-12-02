@@ -8,6 +8,7 @@
 <meta property="og:title" content="Invitations vidéo interactives">
 <meta property="og:image" content="fonds/fond_2.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Inter:wght@400;500;600&family=Montserrat:wght@400;600&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   :root { --vin: #7a1f2b; --creme: #f7f1e8; --encre: #2b2222; --gris: #6f6464; --ligne: #e6dccf; }
@@ -211,20 +212,112 @@
   .modele .liens .prix-lien { flex: none !important; font: 700 13px Inter, sans-serif !important; padding: 7px 11px !important; letter-spacing: .01em; }
   .modele .commander { width: calc(100% - 28px) !important; margin: 0 14px 16px !important; font: 700 13.5px Inter, sans-serif !important; padding: 11px 14px !important; white-space: nowrap; }
   .modele .lire { width: 44px !important; height: 44px !important; top: 12px !important; right: 12px !important; font-size: 16px !important; }
+
+  /* ===== Nouveau style (inspiration : invitations en ligne modernes) ===== */
+  :root { --vin: #a3174b; --vin2: #c2306a; --rose: #fdf1f4; --rose2: #f9e1e8; --encre: #2a1520; --gris: #6e5d64; --ligne: #f0dbe2; --or: #c9a46a; }
+  body { font-family: Poppins, Inter, system-ui, sans-serif !important; background: linear-gradient(180deg, #fdf0f4 0%, #fff7f9 40%, #fdf3f6 100%) !important; color: var(--encre); }
+  h1, h2, h3, .logo, section h2, .tarif h3, .formule h3, .etape b { font-family: "Playfair Display", Georgia, serif !important; }
+  header#haut { background: rgba(255,255,255,.92) !important; border-bottom: 1px solid var(--ligne) !important; }
+  .logo { font-size: 23px !important; } .logo em { color: var(--vin) !important; font-style: italic; }
+  section h2 { font-size: clamp(30px, 4vw, 44px) !important; font-weight: 700; text-align: center; margin-bottom: 8px !important; }
+  .sous-titre { text-align: center; color: var(--gris); max-width: 640px; margin: 0 auto 26px; font-size: 16.5px; }
+  .hero { padding: 40px 20px 60px !important; gap: 30px !important; }
+  .hero-pastille { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--ligne); color: var(--vin); font: 600 13px Poppins, sans-serif; padding: 7px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(163,23,75,.08); margin-bottom: 18px; }
+  .hero h1 { font: 700 clamp(38px, 5.6vw, 64px)/1.08 "Playfair Display", Georgia, serif !important; letter-spacing: -.01em; }
+  .hero h1 .h1-2 { display: block; font: inherit !important; color: var(--vin) !important; font-size: .78em !important; margin-top: 6px; }
+  .hero p { font-size: 17.5px !important; line-height: 1.65; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; } .hero-ctas .cta { margin: 0 !important; }
+  .hero-garanties { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; color: var(--gris); font-size: 14px; } .hero-garanties span { white-space: nowrap; }
+  .hero-visuel { position: relative; display: grid; place-items: center; }
+  .hero-halo { position: absolute; width: min(460px, 90vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(232,140,170,.45), rgba(253,241,244,0) 68%); z-index: 0; }
+  .telephone { position: relative; z-index: 1; border-color: #1d1216 !important; border-radius: 34px !important; box-shadow: 0 34px 70px rgba(120,20,60,.28) !important; }
+  .cta, button.cta, .modele .liens button, .fin-film a { background: linear-gradient(135deg, var(--vin2), var(--vin) 60%, #7c0f37) !important; box-shadow: 0 10px 24px rgba(163,23,75,.28) !important; font-family: Poppins, sans-serif !important; }
+  .cta.contour { background: #fff !important; color: var(--vin) !important; border: 1.5px solid rgba(163,23,75,.5) !important; box-shadow: none !important; }
+  /* offre */
+  .offre-cartes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .offre-carte { background: #fff; border: 1px solid var(--ligne); border-radius: 22px; padding: 22px 20px; box-shadow: 0 10px 30px rgba(120,20,60,.06); transition: transform .2s, box-shadow .2s; }
+  .offre-carte:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(120,20,60,.12); }
+  .offre-carte.vedette { background: linear-gradient(160deg, #fff, #fde8ef); border: 2px solid var(--vin); }
+  .offre-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; background: var(--rose2); }
+  .offre-carte h3 { font-size: 21px; margin: 14px 0 6px; } .offre-carte p { color: var(--gris); margin: 0 0 12px; font-size: 14.5px; }
+  .etiquettes { display: flex; flex-wrap: wrap; gap: 6px; } .etiquettes span { font-size: 12px; font-weight: 600; color: var(--vin); background: var(--rose); border: 1px solid var(--ligne); padding: 3px 10px; border-radius: 999px; }
+  /* espace organisateur */
+  .organisateur { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .organisateur h2 { text-align: left !important; } .organisateur h2 em { color: var(--vin); }
+  .org-texte p { color: var(--gris); font-size: 16.5px; }
+  .org-liste { list-style: none; padding: 0; margin: 0 0 20px; } .org-liste li { padding: 7px 0 7px 30px; position: relative; } .org-liste li::before { content: '✓'; position: absolute; left: 0; top: 6px; width: 21px; height: 21px; border-radius: 50%; background: var(--vin); color: #fff; font-size: 12px; display: grid; place-items: center; }
+  .org-maquette { background: #fff; border-radius: 24px; box-shadow: 0 30px 70px rgba(120,20,60,.18); overflow: hidden; border: 1px solid var(--ligne); transform: rotate(-1.5deg); }
+  .om-tete { background: linear-gradient(135deg, #7c0f37, var(--vin)); color: #fff; padding: 18px 20px 46px; } .om-tete small { letter-spacing: .14em; font-size: 10.5px; opacity: .85; display: block; } .om-tete b { font: 700 22px "Playfair Display", serif; display: block; margin: 4px 0 2px; } .om-tete span { font-size: 13px; opacity: .9; }
+  .om-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 14px; margin-top: -30px; }
+  .om-chiffres div { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 8px 20px rgba(0,0,0,.08); } .om-chiffres b { display: block; font-size: 24px; } .om-chiffres span { font-size: 11.5px; color: var(--gris); }
+  .om-chiffres .ok b, .om-lignes .ok { color: #1f8a4c; } .om-chiffres .non b, .om-lignes .non { color: #b3261e; } .om-chiffres .att b, .om-lignes .att { color: #b07a16; }
+  .om-lignes { padding: 14px 16px 18px; } .om-lignes div { display: flex; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid #f3e6ea; font-size: 14px; } .om-lignes em { font-style: normal; font-weight: 600; font-size: 13px; }
+  /* modèles */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 auto 16px; }
+  .chips button { font: 500 14px Poppins, sans-serif; padding: 8px 16px; border-radius: 999px; border: 1px solid #e6cfd8; background: #fff; color: var(--encre); cursor: pointer; transition: .15s; }
+  .chips button small { color: var(--gris); margin-left: 4px; font-size: 12px; }
+  .chips button.on { background: var(--vin); border-color: var(--vin); color: #fff; } .chips button.on small { color: #ffd6e4; }
+  .recherche-modeles input { border-color: #ecd5de !important; }
+  .modele { border: 1px solid var(--ligne) !important; background: #fff !important; }
+  .modele .tag { position: absolute; top: 12px; left: 12px; z-index: 3; display: flex; gap: 6px; padding: 0 !important; }
+  .modele .tag i { font-style: normal; background: rgba(255,255,255,.92); color: var(--encre); font: 600 11.5px Poppins, sans-serif; padding: 4px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .modele b { font-family: "Playfair Display", Georgia, serif; font-size: 17px !important; }
+  .modele .commander { background: #fff !important; color: var(--vin) !important; border: 1.5px solid rgba(163,23,75,.4) !important; box-shadow: none !important; }
+  .modele .commander::before { content: '' !important; }
+  .modele .commander:hover { background: var(--vin) !important; color: #fff !important; }
+  .pagination button.on { background: var(--vin) !important; border-color: var(--vin) !important; }
+  .etape { background: #fff !important; border-color: var(--ligne) !important; } .etape b { color: var(--vin) !important; }
+  .tarif.vedette { border-color: var(--vin) !important; } .tarif h3 { color: var(--vin) !important; }
+  /* FAQ */
+  .faq { max-width: 820px !important; }
+  .faq details { background: #fff; border: 1px solid var(--ligne); border-radius: 16px; margin-bottom: 10px; padding: 0 20px; box-shadow: 0 4px 14px rgba(120,20,60,.04); }
+  .faq summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; } .faq summary::after { content: '+'; color: var(--vin); font-size: 22px; line-height: 1; transition: transform .2s; } .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 16px; color: var(--gris); }
+  footer#pied { background: rgba(42,21,32,.96) !important; }
+  #menu { gap: 18px !important; } #menu a { white-space: nowrap; font-size: 14.5px !important; }
+  @media (max-width: 1180px) and (min-width: 861px) { #menu a[href="#comment"] { display: none; } }
+  section > h2 + p, #contact-texte { text-align: center; max-width: 680px; margin-left: auto !important; margin-right: auto !important; }
+  @media (max-width: 980px) { .offre-cartes { grid-template-columns: 1fr 1fr; } .organisateur { grid-template-columns: 1fr; } .org-maquette { transform: none; } }
+  @media (max-width: 560px) { .offre-cartes { grid-template-columns: 1fr 1fr; gap: 10px; } .offre-carte { padding: 14px 12px; border-radius: 18px; } .offre-carte h3 { font-size: 16px; margin: 10px 0 4px; } .offre-carte p { font-size: 13px; } .offre-ico { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; } .etiquettes span { font-size: 10.5px; padding: 2px 7px; } .om-chiffres { grid-template-columns: 1fr 1fr; margin-top: -26px; } .hero-garanties { font-size: 13px; } }
 </style>
 </head>
 <body>
 <header id="haut"><a class="logo" href="./">Invitations <em>vidéo</em></a>
   <button class="burger" id="burger" aria-label="Menu">☰</button>
-  <nav id="menu"><a href="#modeles">Modèles</a><a href="#films" id="lien-films" hidden>Vidéos</a><a href="#tarifs">Tarifs</a><a href="#comment">Comment ça marche</a><a href="#contact">Contact</a><a class="nav-wa" data-wa hidden target="_blank">💬 WhatsApp</a><a class="studio" href="studio/">Studio ›</a></nav></header>
+  <nav id="menu"><a href="#modeles">Modèles</a><a href="#films" id="lien-films" hidden>Vidéos</a><a href="#organisateur">Espace organisateur</a><a href="#tarifs">Tarifs</a><a href="#comment">Comment ça marche</a><a href="#faq">Questions</a><a href="#contact">Contact</a><a class="nav-wa" data-wa hidden target="_blank">💬 WhatsApp</a><a class="studio" href="studio/">Studio ›</a></nav></header>
 <div class="hero">
   <div>
-    <h1>Votre invitation, <span>en film</span> et en lien à partager</h1>
-    <p>Un film élégant à envoyer sur WhatsApp et Facebook, et une page où chaque famille confirme sa présence, indique le nombre de personnes et ouvre le plan des lieux.</p>
-    <a class="cta" id="devis" href="#contact">Demander un devis</a><a class="cta contour" href="#modeles">Voir les modèles</a>
+    <span class="hero-pastille">✦ Invitation vidéo · page interactive · espace organisateur</span>
+    <h1>Votre invitation <span class="h1-2">en film, et vos invités gérés pour vous</span></h1>
+    <p>Un film élégant pour WhatsApp et Facebook, une page où chaque famille confirme sa présence, et votre espace organisateur pour savoir, en direct, qui vient et combien de personnes.</p>
+    <div class="hero-ctas"><a class="cta" href="#modeles">Voir les modèles →</a><a class="cta contour" id="devis" href="#contact">Demander un devis</a></div>
+    <div class="hero-garanties"><span>✓ Démo avant paiement</span><span>✓ Lien personnel par famille</span><span>✓ Réponses en direct</span></div>
   </div>
-  <div class="telephone" id="hero"><button class="voir" id="hero-voir">▶ Regarder le film en entier</button></div>
+  <div class="hero-visuel"><span class="hero-halo"></span><div class="telephone" id="hero"><button class="voir" id="hero-voir">▶ Regarder le film en entier</button></div></div>
 </div>
+<section id="offre" class="offre"><h2>Ce que vous recevez</h2><p class="sous-titre">Bien plus qu'une jolie vidéo : tout ce qu'il faut pour inviter et suivre vos invités.</p>
+  <div class="offre-cartes">
+    <div class="offre-carte"><span class="offre-ico">🎬</span><h3>Le film d'invitation</h3><p>Film vertical avec musique, prêt pour WhatsApp, Facebook et TikTok.</p><div class="etiquettes"><span>MP4</span><span>Musique</span></div></div>
+    <div class="offre-carte"><span class="offre-ico">💌</span><h3>L'invitation interactive</h3><p>Une page par famille : son nom, le nombre de places, la confirmation, le plan et l'appel.</p><div class="etiquettes"><span>Lien personnel</span><span>Toutes langues</span></div></div>
+    <div class="offre-carte vedette"><span class="offre-ico">📊</span><h3>L'espace organisateur</h3><p>Votre tableau de bord privé : qui vient, qui ne vient pas, combien de personnes, en direct.</p><div class="etiquettes"><span>Exclusif</span><span>En direct</span></div></div>
+    <div class="offre-carte"><span class="offre-ico">🖨</span><h3>Invitations à imprimer</h3><p>Une carte par famille avec son QR code, ou une version papier pour ceux qui n'ont pas de téléphone.</p><div class="etiquettes"><span>A4 · A5</span><span>QR code</span></div></div>
+  </div>
+</section>
+<section id="organisateur" class="organisateur">
+  <div class="org-texte">
+    <span class="hero-pastille">Ce qui nous rend uniques</span>
+    <h2>Fini les appels pour savoir <em>qui vient</em></h2>
+    <p>Chaque client reçoit son <b>espace organisateur</b> privé. Tout y est, au même endroit, sur le téléphone ou l'ordinateur :</p>
+    <ul class="org-liste"><li>la liste de vos invités, par famille et par catégorie</li><li>une invitation personnelle à envoyer à chaque famille</li><li>les réponses en direct : qui vient, combien de personnes</li><li>plan de tables, plan de salle, export Excel</li><li>invitations à imprimer, avec ou sans QR code</li></ul>
+    <a class="cta" href="#contact">Je veux mon espace organisateur</a>
+  </div>
+  <div class="org-maquette" aria-hidden="true">
+    <div class="om-tete"><small>ESPACE ORGANISATEUR · PRIVÉ</small><b>Mariage de Hery &amp; Fanja</b><span>samedi 12 décembre · réponses jusqu'au 1er décembre</span></div>
+    <div class="om-chiffres"><div><b>120</b><span>invités</span></div><div class="ok"><b>86</b><span>viennent</span></div><div class="non"><b>9</b><span>ne viennent pas</span></div><div class="att"><b>25</b><span>sans réponse</span></div></div>
+    <div class="om-lignes"><div><span>Famille Rakoto</span><em class="ok">✓ 4 personnes</em></div><div><span>Famille Rasoa</span><em class="ok">✓ 2 personnes</em></div><div><span>Collègues</span><em class="att">… en attente</em></div><div><span>Famille Andria</span><em class="non">✕ ne vient pas</em></div></div>
+  </div>
+</section>
 <section id="comment"><h2>Comment ça marche</h2>
   <div class="etapes">
     <div class="etape"><b>1</b>Vous envoyez le texte de l'invitation, vos photos et la liste des invités.</div>
@@ -233,18 +326,21 @@
     <div class="etape"><b>4</b>Vous recevez le film, le lien général et un lien personnel par famille.</div>
   </div>
 </section>
-<section id="modeles"><h2>Nos modèles</h2><div class="modeles" id="liste"><p style="color:var(--gris)">Chargement…</p></div></section>
+<section id="modeles"><h2>Nos modèles par occasion</h2><p class="sous-titre">Choisissez votre événement, regardez le film, puis commandez : nous l'adaptons à vos noms, vos photos et vos couleurs.</p><div class="modeles" id="liste"><p style="color:var(--gris)">Chargement…</p></div></section>
 <section id="films" hidden><h2>🎬 Nos vidéos réalisées <small style="font-size:.5em;color:var(--gris);font-weight:500">(<span id="nb-films">0</span>)</small></h2><p style="color:var(--gris);margin-top:-6px">Les films d'invitation faits par notre équipe. Touchez une vidéo pour la regarder en entier.</p><div class="modeles" id="liste-films"></div></section>
-<section><h2>Ce que vous recevez</h2>
-  <div class="formules">
-    <div class="formule"><h3>Film</h3><ul><li>Film vertical avec musique</li><li>Format WhatsApp, Facebook, TikTok</li></ul></div>
-    <div class="formule"><h3>Film + invitation</h3><ul><li>Tout le film</li><li>Page interactive : confirmation, nombre de personnes, plan, appel</li><li>Lien personnel par famille</li></ul></div>
-    <div class="formule"><h3>Complète</h3><ul><li>Tout le reste</li><li>Gestion des invités et des réponses</li><li>Plan de tables, export Excel</li></ul></div>
-  </div>
-</section>
+
 <section id="tarifs"><h2>Tarifs</h2>
   <p style="color:var(--gris);margin-top:-6px">Un prix simple, par invitation. Le film, la page de confirmation et un lien personnel par famille sont compris.</p>
   <div class="tarifs" id="tarifs-liste"></div>
+</section>
+<section id="faq" class="faq"><h2>Questions fréquentes</h2>
+  <details><summary>Comment se passe une commande ?</summary><p>Choisissez un modèle et cliquez « Commander ce modèle » (ou écrivez-nous sur WhatsApp). Vous nous envoyez les textes, les photos et la liste des invités, nous préparons une démo à valider sur votre téléphone, puis nous livrons la version finale après paiement.</p></details>
+  <details><summary>Combien de temps faut-il ?</summary><p>En général 3 à 5 jours après réception de toutes les informations et des photos.</p></details>
+  <details><summary>Qu'est-ce que l'espace organisateur ?</summary><p>Une page privée, rien que pour vous : vous y ajoutez vos invités, envoyez à chaque famille son invitation personnelle et voyez en direct qui vient et combien de personnes. Elle s'ouvre avec un simple lien, sans compte ni mot de passe.</p></details>
+  <details><summary>Mes invités qui n'ont pas de téléphone ?</summary><p>Depuis l'espace organisateur, vous imprimez une invitation par famille, avec un QR code ou en version papier : ils confirment alors en appelant le contact indiqué.</p></details>
+  <details><summary>L'invitation existe-t-elle en plusieurs langues ?</summary><p>Oui : malgache, français, anglais et bien d'autres. Chaque invité choisit sa langue avec le bouton 🌐.</p></details>
+  <details><summary>Comment payer ?</summary><p>50 % à la commande et le solde avant la livraison de la version finale. Vous voyez et validez d'abord une démo ; deux séries de corrections sont comprises.</p></details>
+  <details><summary>Puis-je utiliser ma propre musique ?</summary><p>Oui. Attention : une chanson du commerce peut être coupée par Facebook, Instagram ou TikTok. Nous vous conseillons une musique libre de droits, ou une chanson pour laquelle vous avez l'autorisation.</p></details>
 </section>
 <section id="contact"><h2>Contact</h2><p id="contact-texte" style="color:var(--gris)">Écrivez-nous : nous répondons vite, avec un devis et des idées pour votre invitation.</p>
   <div class="contact-cartes"><a class="contact-carte wa" data-wa hidden target="_blank"><b>💬 WhatsApp</b><span id="contact-tel"></span><small>Réponse rapide · devis gratuit</small></a><a class="contact-carte" id="contact-mail" hidden><b>✉ E-mail</b><span id="contact-mail-t"></span><small>Pour vos photos et documents</small></a></div></section>
@@ -255,13 +351,13 @@
   <a class="pied-mail" id="pied-mail" hidden>✉ <span id="pied-mail-t"></span></a>
 </div></footer>
 <div id="boite"><button id="fermer" aria-label="Fermer">×</button><div class="lecteur" id="lecteur"><div class="fin-film" id="fin"><button id="revoir">↺ Revoir le film</button><a id="essayer" target="_blank">Essayer l'invitation interactive</a></div></div><div class="barre-lecture"><div id="progression"></div></div></div>
-<script src="config.js?v=202611261242"></script>
-<script src="moteur/langue.js?v=202611261242"></script>
-<script src="moteur/lecteur-plein.js?v=202611261242"></script>
-<script src="moteur/vitrine-en.js?v=202611261242"></script>
-<script src="moteur/moteur.js?v=202611261242"></script>
-<script src="moteur/fabrique.js?v=202611261242"></script>
-<script src="vitrine/index.js?v=202611261242"></script>
+<script src="config.js?v=202612020830"></script>
+<script src="moteur/langue.js?v=202612020830"></script>
+<script src="moteur/lecteur-plein.js?v=202612020830"></script>
+<script src="moteur/vitrine-en.js?v=202612020830"></script>
+<script src="moteur/moteur.js?v=202612020830"></script>
+<script src="moteur/fabrique.js?v=202612020830"></script>
+<script src="vitrine/index.js?v=202612020830"></script>
 <script>
 (async function () {
   const $ = s => document.querySelector(s);
@@ -316,7 +412,7 @@
 
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // deux rubriques : modèles d'invitation, et films réalisés par l'équipe (data-i garde l'indice dans la liste complète)
-  const carteDe = (m, i) => `<div class="modele" data-i="${i}"><div class="vignette" id="v${i}">${m.film ? `<video src="${esc(m.video)}" poster="${esc(m.vignette || '')}" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>` : ''}</div><span class="lire">▶</span><div><b>${esc(m.titre)}</b><br><span>${esc(m.type || '')}</span></div>
+  const carteDe = (m, i) => `<div class="modele" data-i="${i}"><div class="tag"><i>${m.film ? '🎬 Film' : '✦ Interactive'}</i><i>♪ Musique</i></div><div class="vignette" id="v${i}">${m.film ? `<video src="${esc(m.video)}" poster="${esc(m.vignette || '')}" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>` : ''}</div><span class="lire">▶</span><div><b>${esc(m.titre)}</b><br><span>${esc(m.type || '')}</span></div>
     <div class="liens"><button data-voir="${i}">▶ Regarder le film</button>${m.film ? '' : `<span class="prix-lien" data-prix="${esc(m.slug)}"></span>`}</div></div>`;
   const htmlDe = filtre => liste.map((m, i) => filtre(m) ? carteDe(m, i) : '').join('');
   // une seule rubrique « Nos modèles » : modèles d'invitation et films réalisés ensemble, 4 par page
@@ -326,6 +422,15 @@
     const PAR = 4, toutes = [...document.querySelectorAll('#liste .modele')];
     const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     toutes.forEach(c => { const m = liste[Number(c.dataset.i)] || {}; c.dataset.cherche = norm([m.titre, m.type, m.auteur, m.description, m.film ? 'film video' : 'modele invitation', c.textContent].join(' ')); });
+    // occasions (d'après le titre et le type)
+    const OCC = [['mariage', 'Mariage', /mariage|mariazy|wedding|fanambadi|nikah|matrimon|noces/], ['fiancailles', 'Fiançailles', /fian[cç]|fanasana|vodiondry|engagement/], ['anniversaire', 'Anniversaire', /anniv|birthday|faha|sweet|\bans\b|taona/], ['bapteme', 'Baptême & communion', /bapt|batemy|communion/]];
+    toutes.forEach(c => { const t = c.dataset.cherche; const o = OCC.find(x => x[2].test(t)); c.dataset.occ = o ? o[0] : 'autre'; });
+    const chips = document.createElement('div'); chips.className = 'chips';
+    const nbOcc = k => toutes.filter(c => k === 'tout' || c.dataset.occ === k).length;
+    const occs = [['tout', 'Tout']].concat(OCC.map(x => [x[0], x[1]])).concat([['autre', 'Autres']]).filter(x => nbOcc(x[0]));
+    chips.innerHTML = occs.map(([k, n], j) => `<button type="button" data-occ="${k}" class="${j ? '' : 'on'}">${n} <small>${nbOcc(k)}</small></button>`).join('');
+    let occ = 'tout';
+    if (toutes.length > 1 && occs.length > 2) box.before(chips);
     const rech = document.createElement('div'); rech.className = 'recherche-modeles';
     rech.innerHTML = '<input type="search" id="cherche-modeles" placeholder="🔍 Rechercher : mariage, anniversaire, baptême…" aria-label="Rechercher un modèle"><span id="cherche-nb"></span>';
     if (toutes.length > 1) box.before(rech);
@@ -343,12 +448,14 @@
     };
     pg.onclick = e => { const b = e.target.closest('[data-pg]'); if (b && !b.disabled) montrer(Number(b.dataset.pg), true); };
     const champ = rech.querySelector('input');
-    champ.addEventListener('input', () => {
+    const filtrer = () => {
       const mots = norm(champ.value).split(/\s+/).filter(Boolean);
-      cartes = mots.length ? toutes.filter(c => mots.every(m => c.dataset.cherche.includes(m))) : toutes;
+      cartes = toutes.filter(c => (occ === 'tout' || c.dataset.occ === occ) && mots.every(m => c.dataset.cherche.includes(m)));
       $('#cherche-nb').textContent = mots.length ? cartes.length + ' résultat' + (cartes.length > 1 ? 's' : '') : '';
       montrer(0);
-    });
+    };
+    champ.addEventListener('input', filtrer);
+    chips.onclick = e => { const b = e.target.closest('[data-occ]'); if (!b) return; occ = b.dataset.occ; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); filtrer(); };
     montrer(0);
   }
   document.querySelectorAll('#liste .modele video, #liste-films .modele video').forEach(v => { const c = v.closest('.modele'); c.addEventListener('mouseenter', () => v.play().catch(() => {})); c.addEventListener('mouseleave', () => v.pause()); });
