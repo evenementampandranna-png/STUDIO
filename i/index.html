@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020904"></script>
-<script src="../moteur/moteur.js?v=202612020904"></script>
-<script src="../moteur/fabrique.js?v=202612020904"></script>
-<script src="../moteur/base.js?v=202612020904"></script>
+<script src="../config.js?v=202612020905"></script>
+<script src="../moteur/moteur.js?v=202612020905"></script>
+<script src="../moteur/fabrique.js?v=202612020905"></script>
+<script src="../moteur/base.js?v=202612020905"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -258,7 +258,7 @@
     b.querySelectorAll('[data-fermer]').forEach(x => x.onclick = () => { b.style.display = 'none'; });
     if (o.auto) tBandeau = setTimeout(() => { b.style.display = 'none'; }, o.auto);
   }
-  const demo = /^demo-/.test(slug || '') || !!projet.demo || (!!apercu && !(projet.publication && projet.publication.supabase));   // aperçu du studio sans base : comme une démo (remerciement tout de suite)   // vitrine ou version de démonstration : rien n'est enregistré
+  const demo = /^demo-/.test(slug || '') || !!projet.demo || !!apercu;   // aperçu du studio : comme une démo (réponse non enregistrée, remerciement tout de suite)   // vitrine ou version de démonstration : rien n'est enregistré
   function messageReponse(presence, form) {
     const nom = famille ? famille.nom : '';
     if (fiche.langue === 'mg') return presence ? `Salama! ${nom}: ho tonga izahay. Olon-dehibe ${form.adultes || 0}, ankizy ${form.enfants || 0}. Misaotra!` : `Salama! ${nom}: miala tsiny fa tsy ho afaka izahay. Misaotra tamin'ny fanasana!`;
