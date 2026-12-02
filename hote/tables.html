@@ -185,7 +185,7 @@
       }
     } else {
       const a3 = R.format === 'a3'; taille = a3 ? 'A3 portrait' : 'A4 portrait'; cls = a3 ? 'A3p' : 'A4p';
-      const n = ts.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, u = (a3 ? 1.41 : 1) * 8;   // on part grand, puis « ajuster » réduit jusqu'à ce que tout tienne
+      const n = ts.length, cols = n === 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, u = (a3 ? 1.41 : 1) * 8;   // on part grand, puis « ajuster » réduit jusqu'à ce que tout tienne
       const blocs = ts.map(x => `<div class="bloc"><h4>${R.etiquette ? esc(R.etiquette) + ' ' : ''}${esc(x.t)}</h4>${(x.noms || []).map(m => `<div>${esc(m.nom)}${R.nombres && m.n ? ' (' + m.n + ')' : ''}</div>`).join('') || '<div style="opacity:.5">—</div>'}</div>`).join('');
       pages = [`<div class="carte affiche" style="--u:${u}mm;height:100%"><div class="deco">${decor(a3 ? 90 : 64)}</div><div class="contenu" style="width:100%">
         ${R.bas ? `<div class="etiq">${esc(R.bas)}</div>` : ''}<div class="titre-aff">${esc(R.titreAff || 'Plan de table')}</div>${separ()}${R.sousAff ? `<div class="sous-aff">${esc(R.sousAff)}</div>` : ''}
