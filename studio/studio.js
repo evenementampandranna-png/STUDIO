@@ -5102,7 +5102,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       </div>
       <div class="pile">
         <div class="carte pile" id="films-evt"></div>
-        ${p.commande || p.client || Equipe.admin() ? carteLivraison(p) : ''}
+        ${carteLivraison(p)}
         <div class="carte pile carte-client"><h3>🔗 Les 2 liens à donner au client</h3>
           <ol class="etat-liste">
             <li class="${reglages.github && reglages.github.token ? 'fait' : ''}">Publication reliée (GitHub) ${reglages.github && reglages.github.token ? '✓' : '— <a href="#/reglages">à faire dans Réglages</a>'}</li>
@@ -5542,7 +5542,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-demo" ${pret ? '' : 'disabled'}>${L.demo ? 'Republier la démo' : 'Publier la démo'}</button><button class="btn petit" id="lv-film-demo">🎬 Film démo (filigrane)</button>${L.demo ? `<a class="btn petit" target="_blank" href="${esc(lienDemo(p))}">Voir la démo ↗</a><button class="btn petit" id="lv-wa-demo">💬 Envoyer la démo au client</button>` : ''}</div></li>
         <li class="${L.finale ? 'fait' : ''}"><b>Version finale</b> : sans filigrane, réponses enregistrées dans la base, avec un <b>code licence</b> personnel (l'invitation ne marche que pour cet événement ; la licence peut être désactivée). ${p.licence ? '🔑 ' + esc(p.licence.code) : ''}
           <label class="cases" style="margin-top:6px"><input type="checkbox" id="lv-paye" ${L.paye ? 'checked' : ''}> Paiement reçu</label>
-          <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-finale" ${pret && reglages.supabase && Equipe.admin() ? '' : 'disabled'}>${L.finale ? 'Republier la version finale' : 'Livrer la version finale'}</button>${L.finale ? '<button class="btn petit" id="lv-wa-finale">💬 Envoyer la version finale au client</button>' : ''}</div>
+          <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-finale" ${pret && reglages.supabase && Equipe.admin() ? '' : 'disabled'} ${Equipe.actif() && !Equipe.admin() ? 'title="Réservé à l\'admin de l\'équipe : demandez-lui de livrer la version finale quand le paiement est reçu"' : ''}>${L.finale ? 'Republier la version finale' : 'Livrer la version finale'}</button>${L.finale ? '<button class="btn petit" id="lv-wa-finale">💬 Envoyer la version finale au client</button>' : ''}</div>${Equipe.actif() && !Equipe.admin() && !L.finale ? '<div class="muet" style="font-size:12.5px;margin-top:4px">La version finale est livrée par l\'admin de l\'équipe (quand le paiement est reçu) : préparez tout, puis prévenez-le.</div>' : ''}
           ${Equipe.admin() ? '' : '<div class="muet">La licence est créée par l\'admin de l\'équipe.</div>'}</li>
       </ol><div class="muet" id="lv-etat"></div></div>`;
   }
