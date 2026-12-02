@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020915"></script>
-<script src="../moteur/moteur.js?v=202612020915"></script>
-<script src="../moteur/fabrique.js?v=202612020915"></script>
-<script src="../moteur/base.js?v=202612020915"></script>
+<script src="../config.js?v=202612020922"></script>
+<script src="../moteur/moteur.js?v=202612020922"></script>
+<script src="../moteur/fabrique.js?v=202612020922"></script>
+<script src="../moteur/base.js?v=202612020922"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -77,6 +77,11 @@
     }
   } catch (e) { console.error(e); }
   if (!projet && apercu) return montrerErreur('Ce lien est un aperçu du studio : il ne s\'ouvre que sur l\'ordinateur (et le navigateur) où l\'invitation est fabriquée. Pour l\'envoyer à quelqu\'un : dans le studio, Film et publication → « Publier la démo » (lien valable 2 jours) ou le lien des invités après publication.');
+  if (!projet && slug) {   // tout juste publiée : le site met quelques minutes à la montrer → on réessaie tout seul
+    let n = 0; try { n = Number(sessionStorage.getItem('inv.essai.' + slug) || 0); sessionStorage.setItem('inv.essai.' + slug, n + 1); } catch (e) {}
+    if (n < 20) { montrerErreur('Invitation en cours de mise en ligne… La page se recharge toute seule dans quelques instants (cela peut prendre jusqu\'à 5 minutes après l\'envoi du lien).'); setTimeout(() => location.reload(), 20000); return; }
+  }
+  try { sessionStorage.removeItem('inv.essai.' + slug); } catch (e) {}
   if (!projet) return montrerErreur('Invitation introuvable. Vérifiez le lien reçu.');
   // Version finale livrée avec licence : on vérifie qu'elle est toujours active (sans bloquer si la base ne répond pas)
   if (projet.licence && projet.licence.code && projet.publication && projet.publication.supabase && !apercu) {
