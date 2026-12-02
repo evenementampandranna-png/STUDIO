@@ -5082,7 +5082,9 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       <div class="pile">
         <div class="carte pile"><h3>Aperçu</h3>
           <p class="muet">Ouvre l'invitation telle que la verront les invités (sur cet appareil).</p>
-          <div class="ligne"><button class="btn" id="ap-gen">Lien général</button><button class="btn" id="ap-fam">Lien personnel (famille test)</button></div></div>
+          <div class="ligne"><button class="btn" id="ap-gen" title="Aperçu sur cet ordinateur seulement">Lien général</button><button class="btn" id="ap-fam" title="Aperçu sur cet ordinateur seulement">Lien personnel (famille test)</button></div>
+          <p class="muet" style="margin:6px 0 0;font-size:12.5px">Ces deux aperçus ne s'ouvrent que sur cet ordinateur. Pour envoyer un test à quelqu'un :</p>
+          <div class="ligne" style="margin-top:4px"><button class="btn plein" id="ap-partage">🔗 Lien test à partager (valable 2 jours)</button></div><div class="muet" id="ap-partage-etat" style="font-size:12.5px"></div></div>
         <div class="carte pile"><h3>Musique du film</h3>
           <p class="muet">${p.musique ? 'Musique : ' + esc(p.musique.nom || p.musique.src) : 'Aucune musique. Utilisez une piste dont vous avez les droits.'}</p>
           <div class="ligne"><label class="btn">${p.musique ? 'Changer' : 'Ajouter une musique'}<input type="file" id="musique" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.wma,.aif,.aiff,.aifc,.caf,.amr,.3gp,.3ga,.webm,.weba,.mka,.mp2,.mpga,.ac3,.mp4,.m4v,.mov,.mkv,.avi" hidden></label>${p.musique ? '<button class="btn danger" id="musique-suppr">Retirer</button><button class="btn" id="musique-verif" title="Reconnaître la chanson et ses droits">🎵 Vérifier les droits</button>' : ''}</div>
@@ -5146,6 +5148,17 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     rendreFilmsEvt();
     $$('[data-partage]').forEach(b => b.onclick = () => b.dataset.partage === 'gen' ? Base.partager(b, lienGeneral(p), p.fiche.titre || '') : Base.partager(b, lienHote(p), p.fiche.langue === 'mg' ? 'Ity ny rohy hitantananao ny vahiny (aza zaraina):' : 'Votre lien pour gérer vos invités (à garder pour vous) :'));
     $('#ap-gen').onclick = () => { Stock.ecrire('studio.apercu', publication(p, true)); window.open('../i/?apercu=1', '_blank'); };
+    const apP = $('#ap-partage'); if (apP) apP.onclick = async () => {
+      if (!peutPublierGitHub()) return toast('Publication non reliée (jeton GitHub de l\'équipe)');
+      const z = $('#ap-partage-etat'); apP.disabled = true; z.textContent = 'Publication du lien test…';
+      try {
+        await publierProjet(p, { demo: true }, t => { z.textContent = t; });
+        p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p);
+        const l = lienDemo(p); copier(l);
+        z.innerHTML = `✓ Lien copié (marqué « DÉMO », valable 2 jours, prêt dans 3–5 minutes) : <a href="${esc(l)}" target="_blank">${esc(l)}</a> · <a href="https://wa.me/?text=${encodeURIComponent('Voici le lien test de l\'invitation « ' + (p.fiche.titre || '') + ' » (valable 2 jours) : ' + l)}" target="_blank">Envoyer sur WhatsApp</a>`;
+      } catch (e) { z.textContent = 'Échec : ' + e.message; }
+      apP.disabled = false;
+    };
     $('#ap-fam').onclick = () => { Stock.ecrire('studio.apercu', publication(p, true)); window.open('../i/?apercu=1&test=1', '_blank'); };
     $('#cp-gen').onclick = () => copier(lienGeneral(p));
     const ch = $('#cp-hote'); if (ch) ch.onclick = () => copier(lienHote(p));
