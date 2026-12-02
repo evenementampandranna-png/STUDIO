@@ -97,8 +97,8 @@
 <div id="erreur" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
 <div id="toast"></div>
-<script src="../config.js?v=202612021236"></script>
-<script src="../moteur/base.js?v=202612021236"></script>
+<script src="../config.js?v=202612021239"></script>
+<script src="../moteur/base.js?v=202612021239"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 (async function () {
@@ -331,10 +331,10 @@ remplir(); rendre();
   // invitation envoyée (lien copié, partagé ou WhatsApp) : notée une fois
   const marquerEnvoye = f => { if (!gereEnvoi() || f.envoye) return; f.envoye = new Date().toISOString(); envoyer([Object.assign({}, f)]).catch(() => {}); };
   // Affichage imprimable des tables (chevalets, cartes, affiche plan de table) : page à part, données passées par le navigateur
-  function affichageTables(ts, pers) {
+  function affichageTables(ts, pers, mode) {
     const d = { titre: fiche.titre || '', date: dateTxt ? dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1) : '', tables: ts.map(x => ({ t: x.t, noms: x.l.map(f => ({ nom: f.nom, n: pers(f) })) })) };
     try { localStorage.setItem('hote.tables.donnees.' + slug, JSON.stringify(d)); } catch (e) { return toast('Impossible de préparer l\'impression sur ce navigateur'); }
-    const w = window.open('tables.html?p=' + encodeURIComponent(slug), '_blank'); if (!w) toast('Autorisez les fenêtres (pop-up) pour imprimer');
+    const w = window.open('tables.html?p=' + encodeURIComponent(slug) + (mode ? '&mode=' + mode : ''), '_blank'); if (!w) toast('Autorisez les fenêtres (pop-up) pour imprimer');
   }
   function tablesConnues() {
     const pt = projet.plan_tables || {}, noms = new Set();
@@ -440,9 +440,10 @@ remplir(); rendre();
       const pt = projet.plan_tables || {}, capDef = Number(pt.places) || 10, caps = projet.tables || {};
       const actifs = fs.filter(f => f.statut !== 'non');
       const ts = tablesConnues().map(t => { const l = actifs.filter(f => String(f.table || '').trim() === t); return { t, l, n: l.reduce((s, f) => s + pers(f), 0), cap: Number(caps[t]) || capDef }; });
-      v.innerHTML = `<div class="outils"><span class="muet">${ts.length} table(s) · ${ts.reduce((s, x) => s + x.n, 0)} personne(s) placée(s) sur ${ts.reduce((s, x) => s + x.cap, 0)} places</span><button class="btn" onclick="window.print()">🖨 Imprimer le plan</button><button class="btn plein" id="aff-tables">🎨 Affichage des tables à imprimer</button></div>
+      v.innerHTML = `<div class="outils"><span class="muet">${ts.length} table(s) · ${ts.reduce((s, x) => s + x.n, 0)} personne(s) placée(s) sur ${ts.reduce((s, x) => s + x.cap, 0)} places</span><button class="btn plein" id="aff-plan">🖨 Imprimer le plan de table (affiche décorée)</button><button class="btn" id="aff-tables">🎨 Chevalets / cartes de table</button></div>
         <div class="salle">${ts.map(x => `<div class="salle-table ${x.n > x.cap ? 'trop' : x.n === x.cap ? 'plein' : ''}"><div class="rond"><b>${esc(x.t)}</b><span>${x.n}/${x.cap}</span></div><div class="noms">${x.l.map(f => esc(f.nom) + ' (' + pers(f) + ')').join('<br>') || '<span class="muet">libre</span>'}</div></div>`).join('') || '<p class="muet">Aucune table : indiquez une table pour vos familles (Modifier) ou demandez au studio de préparer le plan de tables.</p>'}</div>`;
-      $('#aff-tables').onclick = () => affichageTables(ts, pers);
+      $('#aff-tables').onclick = () => affichageTables(ts, pers, 'chevalet');
+      $('#aff-plan').onclick = () => affichageTables(ts, pers, 'affiche');
     } else if (onglet === 'reponses') {
       v.innerHTML = `<div class="liste">${rs.map(r => `<div class="rep"><div class="haut"><b>${esc(r.nom || 'Sans nom')}${r.code ? '' : ' <span class="muet">(lien général)</span>'}</b><span class="badge ${r.presence === 'oui' ? 'vient' : 'non'}">${r.presence === 'oui' ? 'Vient' : 'Ne vient pas'}</span></div>
           <div class="muet">${new Date(r.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${r.presence === 'oui' ? ' · ' + (r.adultes || 0) + ' adulte(s), ' + (r.enfants || 0) + ' enfant(s)' : ''}</div>${r.message ? `<div>« ${esc(r.message)} »</div>` : ''}</div>`).join('') || '<div class="vide">Aucune réponse pour l\'instant. Elles arrivent ici dès qu\'un invité confirme dans l\'invitation.</div>'}</div>`;
