@@ -1,15 +1,5 @@
 [
  {
-  "slug": "demo-invitation-a-notre-confirmatio-xsdb",
-  "titre": "INVITATION À NOTRE CONFIRMATION",
-  "type": "confirmation",
-  "langue": "fr",
-  "vignette": "medias/mozz1ocaw.jpg",
-  "auteur": "Fiorenana",
-  "date": "2026-12-02",
-  "categorie": "bapteme"
- },
- {
   "slug": "film-fmx35nojmtsb",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmx35nql1z7fz.mp4",
