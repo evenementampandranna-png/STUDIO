@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612020932"></script>
-<script src="../moteur/moteur.js?v=202612020932"></script>
-<script src="../moteur/fabrique.js?v=202612020932"></script>
-<script src="../moteur/base.js?v=202612020932"></script>
+<script src="../config.js?v=202612020940"></script>
+<script src="../moteur/moteur.js?v=202612020940"></script>
+<script src="../moteur/fabrique.js?v=202612020940"></script>
+<script src="../moteur/base.js?v=202612020940"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -73,6 +73,11 @@
       if (!projet) {
         await new Promise(ok => { const sc = document.createElement('script'); sc.src = '../projets/' + encodeURIComponent(slug) + '.js?v=' + Date.now(); sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
         projet = window.PROJETS && window.PROJETS[slug] ? JSON.parse(JSON.stringify(window.PROJETS[slug])) : null;
+      }
+      // tout juste publiée : le site n'est pas encore à jour, on lit directement le dépôt GitHub (ouverture immédiate)
+      if (!projet && /\.github\.io$/.test(location.hostname)) {
+        const own = location.hostname.split('.')[0], rep = location.pathname.split('/')[1] || '';
+        try { const r = await fetch(`https://raw.githubusercontent.com/${own}/${rep}/main/projets/${encodeURIComponent(slug)}.json?v=${Date.now()}`, { cache: 'no-store' }); if (r.ok) { projet = await r.json(); window.DEPOT_DIRECT = `https://cdn.jsdelivr.net/gh/${own}/${rep}@main/`; } } catch (e) {}
       }
     }
   } catch (e) { console.error(e); }
@@ -194,6 +199,10 @@
       return blob ? URL.createObjectURL(blob) : null;
     }
     if (/^(https?:|blob:|data:)/.test(src)) return src;
+    if (window.DEPOT_DIRECT) {   // médias pas encore sur le site : copie du dépôt (sinon, celle du site)
+      try { const r = await fetch('../' + src, { method: 'HEAD', cache: 'no-store' }); if (r.ok) return '../' + src; } catch (e) {}
+      return window.DEPOT_DIRECT + src;
+    }
     return '../' + src;
   }
   // lien de démonstration envoyé au client : valable 2 jours
