@@ -97,8 +97,8 @@
 <div id="erreur" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
 <div id="toast"></div>
-<script src="../config.js?v=202612021224"></script>
-<script src="../moteur/base.js?v=202612021224"></script>
+<script src="../config.js?v=202612021236"></script>
+<script src="../moteur/base.js?v=202612021236"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 (async function () {
@@ -330,6 +330,12 @@ remplir(); rendre();
   const gereEnvoi = () => (D.familles || []).some(f => 'envoye' in f);
   // invitation envoyée (lien copié, partagé ou WhatsApp) : notée une fois
   const marquerEnvoye = f => { if (!gereEnvoi() || f.envoye) return; f.envoye = new Date().toISOString(); envoyer([Object.assign({}, f)]).catch(() => {}); };
+  // Affichage imprimable des tables (chevalets, cartes, affiche plan de table) : page à part, données passées par le navigateur
+  function affichageTables(ts, pers) {
+    const d = { titre: fiche.titre || '', date: dateTxt ? dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1) : '', tables: ts.map(x => ({ t: x.t, noms: x.l.map(f => ({ nom: f.nom, n: pers(f) })) })) };
+    try { localStorage.setItem('hote.tables.donnees.' + slug, JSON.stringify(d)); } catch (e) { return toast('Impossible de préparer l\'impression sur ce navigateur'); }
+    const w = window.open('tables.html?p=' + encodeURIComponent(slug), '_blank'); if (!w) toast('Autorisez les fenêtres (pop-up) pour imprimer');
+  }
   function tablesConnues() {
     const pt = projet.plan_tables || {}, noms = new Set();
     for (let i = 1; i <= (Number(pt.n) || 0); i++) noms.add(String(i));
@@ -419,7 +425,7 @@ remplir(); rendre();
       actifs.forEach(f => { const t = String(f.table || '').trim(); if (t) noms.add(t); });
       const ts = [...noms].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })).map(t => { const l = actifs.filter(f => String(f.table || '').trim() === t); return { t, l, n: l.reduce((s, f) => s + pers(f), 0), cap: Number(caps[t]) || capDef }; });
       const sans = actifs.filter(f => !String(f.table || '').trim());
-      v.innerHTML = `<div class="stats"><div class="stat"><b>${ts.length}</b><span>tables</span></div><div class="stat"><b>${ts.reduce((s, x) => s + x.cap, 0)}</b><span>places</span></div><div class="stat"><b>${ts.reduce((s, x) => s + x.n, 0)}</b><span>personnes placées</span></div><div class="stat"><b>${sans.reduce((s, f) => s + pers(f), 0)}</b><span>sans table</span></div></div>
+      v.innerHTML = `<div class="outils"><button class="btn plein" id="aff-tables">🎨 Affichage des tables à imprimer</button><span class="muet">Chevalets, cartes de table ou affiche du plan de table, aux couleurs de votre choix</span></div><div class="stats" style="margin-top:0"><div class="stat"><b>${ts.length}</b><span>tables</span></div><div class="stat"><b>${ts.reduce((s, x) => s + x.cap, 0)}</b><span>places</span></div><div class="stat"><b>${ts.reduce((s, x) => s + x.n, 0)}</b><span>personnes placées</span></div><div class="stat"><b>${sans.reduce((s, f) => s + pers(f), 0)}</b><span>sans table</span></div></div>
         <div class="tables-grille">${ts.map(x => `<div class="carte table-carte"><div class="haut"><b>Table ${esc(x.t)}</b><span class="badge ${x.n > x.cap ? 'non' : x.n === x.cap ? 'vient' : ''}">${x.n} / ${x.cap}</span></div>
           ${x.l.map(f => `<div class="tl"><span>${esc(f.nom)} <span class="muet">(${pers(f)}${f.statut === 'vient' ? ' ✓' : ''})</span></span><button class="btn petit" data-tr="${esc(f.code)}" title="Retirer de la table">✕</button></div>`).join('') || '<div class="muet">Table vide</div>'}
           ${sans.length ? `<select data-ta="${esc(x.t)}"><option value="">+ Ajouter une famille…</option>${sans.map(f => `<option value="${esc(f.code)}">${esc(f.nom)} (${pers(f)})</option>`).join('')}</select>` : ''}</div>`).join('') || '<p class="muet">Pas encore de tables : demandez au studio de préparer le nombre de tables, ou écrivez une table pour chaque famille (Modifier).</p>'}</div>
@@ -427,14 +433,16 @@ remplir(); rendre();
       const changer = async (code, table) => { const f = fs.find(x => x.code === code); if (!f) return; try { await envoyer([Object.assign({}, f, { table })]); } catch (e) { toast(e.message); } };
       $$('[data-ta]').forEach(sel => sel.onchange = () => sel.value && changer(sel.value, sel.dataset.ta));
       $$('[data-tr]').forEach(b => b.onclick = () => changer(b.dataset.tr, ''));
+      $('#aff-tables').onclick = () => affichageTables(ts, pers);
     } else if (onglet === 'salle') {
       // Plan de salle : chaque table en cercle, remplie selon ses invités ; imprimable
       const pers = f => f.statut === 'vient' ? (Number(f.adultes) || 0) + (Number(f.enfants) || 0) : invA(f) + invE(f) || Number(f.places) || 1;
       const pt = projet.plan_tables || {}, capDef = Number(pt.places) || 10, caps = projet.tables || {};
       const actifs = fs.filter(f => f.statut !== 'non');
       const ts = tablesConnues().map(t => { const l = actifs.filter(f => String(f.table || '').trim() === t); return { t, l, n: l.reduce((s, f) => s + pers(f), 0), cap: Number(caps[t]) || capDef }; });
-      v.innerHTML = `<div class="outils"><span class="muet">${ts.length} table(s) · ${ts.reduce((s, x) => s + x.n, 0)} personne(s) placée(s) sur ${ts.reduce((s, x) => s + x.cap, 0)} places</span><button class="btn" onclick="window.print()">🖨 Imprimer le plan</button></div>
+      v.innerHTML = `<div class="outils"><span class="muet">${ts.length} table(s) · ${ts.reduce((s, x) => s + x.n, 0)} personne(s) placée(s) sur ${ts.reduce((s, x) => s + x.cap, 0)} places</span><button class="btn" onclick="window.print()">🖨 Imprimer le plan</button><button class="btn plein" id="aff-tables">🎨 Affichage des tables à imprimer</button></div>
         <div class="salle">${ts.map(x => `<div class="salle-table ${x.n > x.cap ? 'trop' : x.n === x.cap ? 'plein' : ''}"><div class="rond"><b>${esc(x.t)}</b><span>${x.n}/${x.cap}</span></div><div class="noms">${x.l.map(f => esc(f.nom) + ' (' + pers(f) + ')').join('<br>') || '<span class="muet">libre</span>'}</div></div>`).join('') || '<p class="muet">Aucune table : indiquez une table pour vos familles (Modifier) ou demandez au studio de préparer le plan de tables.</p>'}</div>`;
+      $('#aff-tables').onclick = () => affichageTables(ts, pers);
     } else if (onglet === 'reponses') {
       v.innerHTML = `<div class="liste">${rs.map(r => `<div class="rep"><div class="haut"><b>${esc(r.nom || 'Sans nom')}${r.code ? '' : ' <span class="muet">(lien général)</span>'}</b><span class="badge ${r.presence === 'oui' ? 'vient' : 'non'}">${r.presence === 'oui' ? 'Vient' : 'Ne vient pas'}</span></div>
           <div class="muet">${new Date(r.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${r.presence === 'oui' ? ' · ' + (r.adultes || 0) + ' adulte(s), ' + (r.enfants || 0) + ' enfant(s)' : ''}</div>${r.message ? `<div>« ${esc(r.message)} »</div>` : ''}</div>`).join('') || '<div class="vide">Aucune réponse pour l\'instant. Elles arrivent ici dès qu\'un invité confirme dans l\'invitation.</div>'}</div>`;

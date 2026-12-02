@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Affichage des tables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="page-taille">@page { size: A4 portrait; margin: 0; }</style>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e4de; font: 14px/1.4 Inter, system-ui, sans-serif; color: #2b2124; }
+  .app { display: flex; min-height: 100vh; }
+  aside { width: 330px; flex: none; background: #fff; padding: 18px 16px 40px; border-right: 1px solid #e2d8cc; height: 100vh; overflow: auto; position: sticky; top: 0; }
+  aside h2 { margin: 0 0 4px; font-size: 19px; }
+  aside p.aide { margin: 0 0 12px; color: #75696b; font-size: 13px; }
+  aside label.t { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+  aside input[type=text], aside select { width: 100%; padding: 9px 10px; border: 1px solid #d9cfc4; border-radius: 10px; font: inherit; }
+  .choix { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choix button { border: 1px solid #d9cfc4; background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 13px Inter, sans-serif; cursor: pointer; color: #2b2124; }
+  .choix button.actif { background: #7a1f2b; border-color: #7a1f2b; color: #fff; }
+  .palettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .palettes button { border: 2px solid transparent; border-radius: 10px; padding: 6px 4px; background: #f6f1ea; cursor: pointer; font: 600 11px Inter, sans-serif; color: #2b2124; }
+  .palettes button.actif { border-color: #7a1f2b; }
+  .palettes i { display: flex; height: 18px; border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
+  .palettes i span { flex: 1; }
+  .couleurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .couleurs label { font-size: 12px; color: #75696b; display: flex; flex-direction: column; gap: 4px; }
+  .couleurs input { width: 100%; height: 34px; border: 1px solid #d9cfc4; border-radius: 8px; padding: 2px; background: #fff; }
+  .cases label { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+  .imprimer { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 999px; background: #7a1f2b; color: #fff; font: 700 15px Inter, sans-serif; cursor: pointer; }
+  .apercu { flex: 1; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 22px; overflow: auto; }
+  .feuille { background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.18); position: relative; overflow: hidden; flex: none; }
+  .feuille.A4p { width: 210mm; height: 297mm; } .feuille.A4l { width: 297mm; height: 210mm; } .feuille.A3p { width: 297mm; height: 420mm; }
+  .grille-a5 { display: grid; grid-template-rows: 1fr 1fr; height: 100%; }
+  .grille-a6 { display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; height: 100%; }
+  .coupe { border-bottom: 1px dashed #bbb; } .coupe-d { border-right: 1px dashed #bbb; }
+  .chevalet { display: grid; grid-template-rows: 1fr 1fr; height: 100%; }
+  .chevalet > .carte:first-child { transform: rotate(180deg); }
+  .chevalet > .carte:first-child::after { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed #bbb; }
+  /* la carte décorée */
+  .carte { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--fond); color: var(--texte); padding: 7% 12% 13%; }
+  .carte .deco { position: absolute; inset: 0; pointer-events: none; }
+  .carte .deco svg { position: absolute; }
+  .carte .contenu { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  .etiq { font: 600 calc(var(--u) * 1.1) Montserrat, sans-serif; letter-spacing: .35em; text-transform: uppercase; color: var(--orn); }
+  .numero { font-family: var(--police); color: var(--princ); line-height: 1; margin: calc(var(--u) * .4) 0 calc(var(--u) * .6); font-size: calc(var(--u) * 5.2); }
+  .police-script .numero { font-size: calc(var(--u) * 6); }
+  .separ { width: calc(var(--u) * 12); height: calc(var(--u) * 1.6); color: var(--orn); margin-bottom: calc(var(--u) * .6); }
+  .noms { font: 500 calc(var(--u) * 1.35)/1.45 'Cormorant Garamond', serif; color: var(--texte); }
+  .noms div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bas { position: absolute; z-index: 1; left: 12%; right: 12%; bottom: 5.5%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: italic 500 calc(var(--u) * 1.1) 'Cormorant Garamond', serif; color: var(--orn); }
+  /* affiche plan de table */
+  .affiche { padding: 13% 9% 8%; justify-content: flex-start; }
+  .affiche .titre-aff { font-family: var(--police); color: var(--princ); font-size: calc(var(--u) * 3.6); line-height: 1.05; }
+  .police-script .affiche .titre-aff { font-size: calc(var(--u) * 4.4); }
+  .affiche .sous-aff { font: italic 500 calc(var(--u) * 1.4) 'Cormorant Garamond', serif; margin-top: calc(var(--u) * .5); }
+  .affiche .grille-tables { display: grid; gap: calc(var(--u) * 1.2); width: 100%; margin-top: calc(var(--u) * 1.6); position: relative; z-index: 1; }
+  .affiche .bloc { border: 1.5px solid var(--orn); border-radius: calc(var(--u) * .6); padding: calc(var(--u) * .9) calc(var(--u) * .8); background: color-mix(in srgb, var(--fond) 80%, #fff); }
+  .affiche .bloc h4 { white-space: nowrap; overflow: hidden; margin: 0 0 calc(var(--u) * .4); font-family: var(--police); color: var(--princ); font-weight: 600; font-size: calc(var(--u) * 1.9); line-height: 1.1; }
+  .police-script .affiche .bloc h4 { font-size: calc(var(--u) * 2.3); font-weight: 400; }
+  .affiche .bloc div { overflow-wrap: normal; font: 500 calc(var(--u) * 1.15)/1.35 'Cormorant Garamond', serif; }
+  @media print {
+    body { background: #fff; } aside { display: none; } .app { display: block; } .apercu { padding: 0; gap: 0; display: block; }
+    .feuille { box-shadow: none; page-break-after: always; break-after: page; } .feuille:last-child { page-break-after: auto; break-after: auto; }
+    .coupe, .coupe-d { border-color: #ddd; }
+  }
+  @media (max-width: 800px) { .app { display: block; } aside { width: auto; height: auto; position: static; } .apercu { padding: 12px; } .feuille { zoom: .45; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h2>🪑 Affichage des tables</h2>
+    <p class="aide">Choisissez le modèle et les couleurs : l'aperçu change tout de suite. Puis « Imprimer » (ou « Enregistrer en PDF » pour l'imprimeur).</p>
+    <button class="imprimer" id="imprimer">🖨 Imprimer / Enregistrer en PDF</button>
+    <label class="t">Quoi imprimer</label>
+    <div class="choix" id="mode"><button data-v="chevalet">Chevalets (sur les tables)</button><button data-v="carte">Cartes de table</button><button data-v="affiche">Affiche plan de table</button></div>
+    <label class="t" id="format-t">Format</label>
+    <div class="choix" id="format"></div>
+    <label class="t">Décor</label>
+    <div class="choix" id="decor"><button data-v="fleurs">Fleurs</button><button data-v="feuillage">Feuillage</button><button data-v="cadre">Cadre doré</button><button data-v="deco">Art déco</button><button data-v="aucun">Sobre</button></div>
+    <label class="t">Couleurs</label>
+    <div class="palettes" id="palettes"></div>
+    <div class="couleurs" style="margin-top:8px"><label>Fond<input type="color" id="c-fond"></label><label>Titre<input type="color" id="c-princ"></label><label>Décor<input type="color" id="c-orn"></label></div>
+    <label class="t">Écriture du numéro</label>
+    <div class="choix" id="police"><button data-v="script">Calligraphie</button><button data-v="classique">Classique</button><button data-v="moderne">Moderne</button></div>
+    <label class="t">Mot au-dessus du numéro</label>
+    <input type="text" id="etiquette" placeholder="TABLE">
+    <label class="t">Texte en bas (titre de l'événement)</label>
+    <input type="text" id="bas" placeholder="Ex. Mariage de Hery & Fanja">
+    <label class="t">Titre de l'affiche</label>
+    <input type="text" id="titre-aff" placeholder="Plan de table">
+    <label class="t">Sous-titre de l'affiche</label>
+    <input type="text" id="sous-aff" placeholder="Ex. Samedi 26 décembre 2026">
+    <div class="cases" style="margin-top:12px">
+      <label><input type="checkbox" id="avec-noms"> Noms des invités sur les cartes</label>
+      <label><input type="checkbox" id="nombres"> Nombre de personnes à côté des noms</label>
+      <label><input type="checkbox" id="vides"> Imprimer aussi les tables vides</label>
+    </div>
+  </aside>
+  <div class="apercu" id="apercu"></div>
+</div>
+<script>
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = new URLSearchParams(location.search).get('p') || '';
+  let D = null; try { D = JSON.parse(localStorage.getItem('hote.tables.donnees.' + slug) || 'null'); } catch (e) {}
+  if (!D) { document.body.innerHTML = '<p style="padding:30px;font:16px system-ui">Ouvrez cette page depuis votre espace organisateur (onglet « Tables », bouton « Affichage des tables »).</p>'; return; }
+  const PALETTES = [
+    ['Bordeaux & or', '#fbf6ef', '#7a1f2b', '#b8975a'], ['Nuit & or', '#12182e', '#f3e3b5', '#c9a24a'], ['Sauge', '#f4f6f0', '#3f5b46', '#8aa58c'],
+    ['Rose poudré', '#fdf3f2', '#9b4a5a', '#d7a3a6'], ['Blanc & or', '#ffffff', '#2b2124', '#c2a15a'], ['Bleu royal', '#f3f6fb', '#1f3a73', '#9fb3d6'],
+    ['Lavande', '#f7f4fb', '#5b3f86', '#b39ddb'], ['Terracotta', '#fbf3ec', '#9a4a2b', '#d79c6a'], ['Noir & blanc', '#ffffff', '#111111', '#555555']
+  ];
+  const CLE = 'hote.tables.reglages.' + slug;
+  let R = { mode: 'chevalet', format: 'a4', decor: 'fleurs', fond: PALETTES[0][1], princ: PALETTES[0][2], orn: PALETTES[0][3], police: 'script', etiquette: 'Table', bas: D.titre || '', titreAff: 'Plan de table', sousAff: D.date || '', avecNoms: true, nombres: false, vides: false };
+  try { Object.assign(R, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+  const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(R)); } catch (e) {} };
+  const FORMATS = { chevalet: [['a4', 'A4 plié en deux']], carte: [['a5', 'A5 (2 par A4)'], ['a6', 'A6 (4 par A4)']], affiche: [['a4', 'A4'], ['a3', 'A3 (grand)']] };
+
+  /* ---- Décors (dessins originaux, en SVG, à la couleur choisie) ---- */
+  const fleur = (x, y, r, rot, c, c2) => { let p = ''; for (let i = 0; i < 5; i++) { const a = rot + i * 72; p += `<ellipse cx="${x}" cy="${y - r * .55}" rx="${r * .38}" ry="${r * .58}" transform="rotate(${a} ${x} ${y})" fill="${c}" opacity=".85"/>`; } return p + `<circle cx="${x}" cy="${y}" r="${r * .24}" fill="${c2}"/>`; };
+  const feuille = (x, y, l, a, c) => `<path d="M${x} ${y} q ${l * .5} ${-l * .32} ${l} 0 q ${-l * .5} ${l * .32} ${-l} 0z" transform="rotate(${a} ${x} ${y})" fill="${c}" opacity=".8"/>`;
+  function coinFleurs(c, c2) {
+    let s = '<path d="M4 120 C 30 70, 70 30, 120 4" fill="none" stroke="' + c2 + '" stroke-width="1.6" opacity=".7"/>';
+    [[20, 92, 0], [42, 62, 30], [66, 40, 60], [92, 20, 80], [30, 78, 200], [56, 50, 230], [80, 30, 250]].forEach(([x, y, a]) => { s += feuille(x, y, 22, a - 40, c2); });
+    s += fleur(34, 34, 22, 10, c, c2) + fleur(74, 14, 13, 40, c, c2) + fleur(14, 72, 13, 70, c, c2) + fleur(62, 58, 9, 20, c, c2);
+    return s;
+  }
+  function coinFeuillage(c) {
+    let s = '<path d="M2 140 C 20 80, 60 30, 140 2" fill="none" stroke="' + c + '" stroke-width="1.8"/>';
+    for (let i = 0; i < 9; i++) { const t = i / 8, x = 2 + 138 * t - 20 * Math.sin(t * Math.PI), y = 140 - 138 * t - 20 * Math.sin(t * Math.PI); s += feuille(x, y, 20 - i, -70 + i * 6, c) + feuille(x, y, 18 - i, 150 + i * 6, c); }
+    return s;
+  }
+  function coinCadre(c) {
+    return `<path d="M10 150 V 30 Q 10 10 30 10 H 150" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M20 150 V 38 Q 20 20 38 20 H 150" fill="none" stroke="${c}" stroke-width="1"/>
+      <path d="M30 30 c 14 -6 26 2 22 12 c -3 7 -13 6 -12 -1 c 1 -5 8 -4 7 0" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="30" cy="30" r="3.2" fill="${c}"/>
+      <path d="M60 10 l 6 -5 l 6 5 l -6 5z M10 60 l -5 6 l 5 6 l 5 -6z" fill="${c}"/>`;
+  }
+  function coinDeco(c) {
+    let s = ''; for (let i = 0; i < 7; i++) { const a = (i / 6) * 90; const r = 120; s += `<line x1="0" y1="0" x2="${(r * Math.cos(a * Math.PI / 180)).toFixed(1)}" y2="${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="${c}" stroke-width="1.1"/>`; }
+    return s + `<path d="M0 60 A 60 60 0 0 0 60 0" fill="none" stroke="${c}" stroke-width="2"/><path d="M0 84 A 84 84 0 0 0 84 0" fill="none" stroke="${c}" stroke-width="1"/><path d="M0 30 A 30 30 0 0 0 30 0 L0 0z" fill="${c}" opacity=".9"/>`;
+  }
+  function decor(taille) {
+    const c = R.orn, c2 = R.princ, t = taille;   // taille d'un coin en mm
+    const coin = R.decor === 'fleurs' ? coinFleurs(c, c2) : R.decor === 'feuillage' ? coinFeuillage(c) : R.decor === 'cadre' ? coinCadre(c) : R.decor === 'deco' ? coinDeco(c) : '';
+    if (!coin) return `<svg style="inset:3.5%;width:93%;height:93%" preserveAspectRatio="none" viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99" fill="none" stroke="${c}" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg>`;
+    const v = R.decor === 'fleurs' ? 125 : 152, pos = [['left:0;top:0', ''], ['right:0;top:0', 'scale(-1,1)'], ['left:0;bottom:0', 'scale(1,-1)'], ['right:0;bottom:0', 'scale(-1,-1)']];
+    const coins = (R.decor === 'fleurs' || R.decor === 'feuillage') ? [pos[0], pos[3]] : pos;
+    const cadre = R.decor === 'cadre' || R.decor === 'deco' ? `<svg style="inset:4%;width:92%;height:92%" preserveAspectRatio="none" viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99" fill="none" stroke="${c}" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>` : '';
+    return cadre + coins.map(([p, tr]) => `<svg style="${p};width:${t}mm;height:${t}mm;transform:${tr || 'none'}" viewBox="0 0 ${v} ${v}">${coin}</svg>`).join('');
+  }
+  const separ = () => R.decor === 'deco'
+    ? `<svg class="separ" viewBox="0 0 120 16"><path d="M0 8 H48 M72 8 H120" stroke="currentColor" stroke-width="1"/><path d="M60 1 L67 8 L60 15 L53 8z" fill="currentColor"/></svg>`
+    : `<svg class="separ" viewBox="0 0 120 16"><path d="M2 8 C 30 8, 40 2, 52 8 M118 8 C 90 8, 80 2, 68 8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="60" cy="8" r="3" fill="currentColor"/><circle cx="50" cy="8" r="1.4" fill="currentColor"/><circle cx="70" cy="8" r="1.4" fill="currentColor"/></svg>`;
+  const POLICES = { script: "'Great Vibes', cursive", classique: "'Playfair Display', serif", moderne: "Montserrat, sans-serif" };
+
+  /* ---- Pages ---- */
+  const tables = () => (D.tables || []).filter(x => R.vides || (x.noms || []).length);
+  const libNum = t => /^\d+$/.test(t) ? t : t;
+  function carte(x, u, coinMm) {
+    const noms = R.avecNoms ? (x.noms || []).map(n => `<div>${esc(n.nom)}${R.nombres && n.n ? ' <span style="opacity:.65">(' + n.n + ')</span>' : ''}</div>`).join('') : '';
+    return `<div class="carte" style="--u:${u}mm"><div class="deco">${decor(coinMm)}</div><div class="contenu">
+      ${R.etiquette ? `<div class="etiq">${esc(R.etiquette)}</div>` : ''}<div class="numero">${esc(libNum(x.t))}</div>${separ()}
+      ${noms ? `<div class="noms">${noms}</div>` : ''}</div>${R.bas ? `<div class="bas">${esc(R.bas)}</div>` : ''}</div>`;
+  }
+  function rendre() {
+    const ts = tables(); const ap = $('#apercu');
+    document.body.classList.toggle('police-script', R.police === 'script');
+    document.documentElement.style.cssText = `--fond:${R.fond};--princ:${R.princ};--orn:${R.orn};--texte:${texteSur(R.fond)};--police:${POLICES[R.police]}`;
+    let pages = [], taille = 'A4 portrait', cls = 'A4p';
+    if (!ts.length) { ap.innerHTML = '<p style="padding:30px;color:#75696b">Aucune table avec des invités. Placez d\'abord vos familles (onglet « Tables »), ou cochez « Imprimer aussi les tables vides ».</p>'; return; }
+    if (R.mode === 'chevalet') {
+      taille = 'A4 landscape'; cls = 'A4l';
+      pages = ts.map(x => `<div class="chevalet">${carte(x, 6.2, 44)}${carte(x, 6.2, 44)}</div>`);
+    } else if (R.mode === 'carte') {
+      const n = R.format === 'a6' ? 4 : 2;
+      for (let i = 0; i < ts.length; i += n) {
+        const g = ts.slice(i, i + n);
+        pages.push(n === 4 ? `<div class="grille-a6">${g.map((x, k) => `<div class="${k < 2 ? 'coupe' : ''} ${k % 2 === 0 ? 'coupe-d' : ''}" style="display:flex">${carte(x, 3.9, 28).replace('class="carte"', 'class="carte" style="flex:1;--u:3.9mm"')}</div>`).join('')}</div>`
+          : `<div class="grille-a5">${g.map((x, k) => `<div class="${k === 0 ? 'coupe' : ''}" style="display:flex">${carte(x, 5.6, 40).replace('class="carte"', 'class="carte" style="flex:1;--u:5.6mm"')}</div>`).join('')}</div>`);
+      }
+    } else {
+      const a3 = R.format === 'a3'; taille = a3 ? 'A3 portrait' : 'A4 portrait'; cls = a3 ? 'A3p' : 'A4p';
+      const n = ts.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, u = (a3 ? 1.41 : 1) * 8;   // on part grand, puis « ajuster » réduit jusqu'à ce que tout tienne
+      const blocs = ts.map(x => `<div class="bloc"><h4>${R.etiquette ? esc(R.etiquette) + ' ' : ''}${esc(x.t)}</h4>${(x.noms || []).map(m => `<div>${esc(m.nom)}${R.nombres && m.n ? ' (' + m.n + ')' : ''}</div>`).join('') || '<div style="opacity:.5">—</div>'}</div>`).join('');
+      pages = [`<div class="carte affiche" style="--u:${u}mm;height:100%"><div class="deco">${decor(a3 ? 90 : 64)}</div><div class="contenu" style="width:100%">
+        ${R.bas ? `<div class="etiq">${esc(R.bas)}</div>` : ''}<div class="titre-aff">${esc(R.titreAff || 'Plan de table')}</div>${separ()}${R.sousAff ? `<div class="sous-aff">${esc(R.sousAff)}</div>` : ''}
+        <div class="grille-tables" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${blocs}</div></div></div>`];
+    }
+    $('#page-taille').textContent = `@page { size: ${taille}; margin: 0; }`;
+    ap.innerHTML = pages.map(p => `<div class="feuille ${cls}">${p}</div>`).join('');
+    ajuster();
+  }
+  // Tout doit tenir dans la carte : on réduit le texte d'une carte tant qu'il déborde (beaucoup de noms, nom de table long)
+  function ajuster() {
+    $$('.carte').forEach(c => {
+      const ct = c.querySelector('.contenu'); if (!ct) return;
+      let u = parseFloat(c.style.getPropertyValue('--u')) || 5, k = 0;
+      const place = () => c.clientHeight * (c.classList.contains('affiche') ? .86 : .8), large = () => c.clientWidth * .8;
+      while (k++ < 60 && u > 1.2 && (ct.scrollHeight > place() || (!c.classList.contains('affiche') && ct.scrollWidth > large() + 1) || [...c.querySelectorAll('.bloc h4, .bloc div')].some(e => e.scrollWidth > e.clientWidth + 1))) { u *= .93; c.style.setProperty('--u', u.toFixed(2) + 'mm'); }
+    });
+  }
+  function texteSur(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * .299 + g * .587 + b * .114) < 140 ? '#f4efe6' : '#3a2f31'; }
+
+  /* ---- Réglages ---- */
+  function choix(id, cle, apres) { $$('#' + id + ' button').forEach(b => { b.classList.toggle('actif', b.dataset.v === R[cle]); b.onclick = () => { R[cle] = b.dataset.v; if (apres) apres(); majUI(); garder(); rendre(); }; }); }
+  function majUI() {
+    $('#format').innerHTML = FORMATS[R.mode].map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
+    if (!FORMATS[R.mode].some(f => f[0] === R.format)) R.format = FORMATS[R.mode][0][0];
+    choix('mode', 'mode'); choix('format', 'format'); choix('decor', 'decor'); choix('police', 'police');
+    $$('#palettes button').forEach((b, i) => b.classList.toggle('actif', PALETTES[i][1] === R.fond && PALETTES[i][2] === R.princ && PALETTES[i][3] === R.orn));
+    $('#c-fond').value = R.fond; $('#c-princ').value = R.princ; $('#c-orn').value = R.orn;
+  }
+  $('#palettes').innerHTML = PALETTES.map(p => `<button><i><span style="background:${p[1]}"></span><span style="background:${p[2]}"></span><span style="background:${p[3]}"></span></i>${p[0]}</button>`).join('');
+  $$('#palettes button').forEach((b, i) => b.onclick = () => { [, R.fond, R.princ, R.orn] = PALETTES[i]; majUI(); garder(); rendre(); });
+  [['c-fond', 'fond'], ['c-princ', 'princ'], ['c-orn', 'orn']].forEach(([id, k]) => $('#' + id).oninput = e => { R[k] = e.target.value; majUI(); garder(); rendre(); });
+  [['etiquette', 'etiquette'], ['bas', 'bas'], ['titre-aff', 'titreAff'], ['sous-aff', 'sousAff']].forEach(([id, k]) => { $('#' + id).value = R[k] || ''; $('#' + id).oninput = e => { R[k] = e.target.value; garder(); rendre(); }; });
+  [['avec-noms', 'avecNoms'], ['nombres', 'nombres'], ['vides', 'vides']].forEach(([id, k]) => { $('#' + id).checked = !!R[k]; $('#' + id).onchange = e => { R[k] = e.target.checked; garder(); rendre(); }; });
+  $('#imprimer').onclick = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => window.print()); else window.print(); };
+  majUI(); rendre();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rendre);
+  addEventListener('beforeprint', ajuster);
+})();
+</script>
+</body>
+</html>
