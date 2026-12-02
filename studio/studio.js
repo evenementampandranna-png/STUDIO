@@ -4449,6 +4449,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     for (const c of p.supprimes || []) { try { await Base.rpc(sb, 'inv_hote_supprimer', { p_evt: p.id, p_cle: p.cle_hote, p_code: c }); } catch (e) {} }
     p.supprimes = [];
     const d = await Base.rpc(sb, 'inv_hote_lire', { p_evt: p.id, p_cle: p.cle_hote });
+    d.familles = (d.familles || []).filter(f => !/^__/.test(f.code || ''));   // lignes de réglage de l'organisateur (ex. __lg : lien général)
     const distant = new Map((d.familles || []).map(f => [f.code, f]));
     // La base fait foi (réponses des invités, ajouts de l'organisateur) ; les familles créées dans le studio et absentes de la base y sont envoyées
     const locales = p.familles.filter(f => !distant.has(f.code));

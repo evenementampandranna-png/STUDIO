@@ -97,8 +97,8 @@
 <div id="erreur" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
 <div id="toast"></div>
-<script src="../config.js?v=202612021605"></script>
-<script src="../moteur/base.js?v=202612021605"></script>
+<script src="../config.js?v=202612021618"></script>
+<script src="../moteur/base.js?v=202612021618"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 (async function () {
@@ -260,6 +260,13 @@ remplir(); rendre();
   }
   /* ---- Données ---- */
   let D = { familles: [], reponses: [] }, filtre = 'tous', cherche = '', onglet = 'invites';
+  // ligne de réglage « __lg » (lien général) rangée avec les familles : on la met à part
+  function normaliser(d) { d = d || { familles: [], reponses: [] }; const fs = d.familles || []; d.lg = fs.find(f => f.code === '__lg') || d.lg || null; d.familles = fs.filter(f => !/^__/.test(f.code || '')); return d; }
+  const lgMode = () => D.lg && D.lg.categorie === 'aucun' ? 'aucun' : 'libre', lgMax = () => D.lg ? Number(D.lg.places) || 0 : 0;
+  async function sauverLG(mode, max) {
+    const row = { code: '__lg', nom: '', categorie: mode, places: Math.max(0, Math.min(50, Number(max) || 0)), statut: 'attente' };
+    D.lg = row; try { await Base.rpc(conf, 'inv_hote_familles', { p_evt: projet.id, p_cle: cle, p_familles: [row] }); toast('✓ Réglage du lien général enregistré'); } catch (e) { toast('Réglage non enregistré : ' + e.message, 5000); }
+  }
   let vues = null;   // réponses déjà vues : les nouvelles sont annoncées
   const annoncer = () => {
     const rs = D.reponses || [];
@@ -272,11 +279,11 @@ remplir(); rendre();
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = document.title.replace(/^\(\d+\) /, ''); });
   const lire = async (silencieux) => {
-    try { D = await Base.rpc(conf, 'inv_hote_lire', { p_evt: projet.id, p_cle: cle }); try { localStorage.setItem('hote.donnees.' + slug, JSON.stringify(D)); } catch (er) {} $('#indispo').hidden = true; annoncer(); rendre(); $('.etat-sync') && ($('.etat-sync').textContent = 'À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); }
+    try { D = normaliser(await Base.rpc(conf, 'inv_hote_lire', { p_evt: projet.id, p_cle: cle })); try { localStorage.setItem('hote.donnees.' + slug, JSON.stringify(D)); } catch (er) {} $('#indispo').hidden = true; annoncer(); rendre(); $('.etat-sync') && ($('.etat-sync').textContent = 'À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); }
     catch (e) {
       // base de données changée : tant que le studio n'a pas recopié cet événement, on patiente au lieu de dire « invalide »
       if (/invalide|inconnu/i.test(e.message) && !D.familles.length) { try { const n = await Base.confActuelle(conf); if (n && n.url !== conf.url) { const z = $('#indispo'); z.hidden = false; z.innerHTML = `<h2>⏳ Transfert en cours</h2><p>Le studio installe une nouvelle base de données. Votre liste d'invités y est recopiée dès que le studio qui a publié l'invitation est ouvert.</p><p class="muet">Cette page réessaie toute seule régulièrement. Vous pouvez la laisser ouverte.</p>`; return; } } catch (er) {} }
-      if (/invalide/.test(e.message)) return erreur('<h2>Lien organisateur invalide</h2><p class="muet">Demandez au studio le lien organisateur à jour.</p>'); if (!D.familles.length) { try { const c = JSON.parse(localStorage.getItem('hote.donnees.' + slug)); if (c) { D = c; rendre(); toast('Hors connexion : dernière liste enregistrée sur cet appareil', 4000); return; } } catch (er) {} } const bloq = /restricted|quota|exceed|402|503|Failed to fetch|NetworkError|Load failed/i.test(e.message || '');
+      if (/invalide/.test(e.message)) return erreur('<h2>Lien organisateur invalide</h2><p class="muet">Demandez au studio le lien organisateur à jour.</p>'); if (!D.familles.length) { try { const c = JSON.parse(localStorage.getItem('hote.donnees.' + slug)); if (c) { D = normaliser(c); rendre(); toast('Hors connexion : dernière liste enregistrée sur cet appareil', 4000); return; } } catch (er) {} } const bloq = /restricted|quota|exceed|402|503|Failed to fetch|NetworkError|Load failed/i.test(e.message || '');
       if (bloq && !D.familles.length) { const z = $('#indispo'); z.hidden = false; z.innerHTML = `<h2>⏳ Liste des invités momentanément indisponible</h2><p>Le service qui garde les réponses des invités est saturé pour le moment. <b>Rien n'est perdu</b> : vos invités, leurs réponses et cette page reviendront dès qu'il sera rétabli.</p><p class="muet">Cette page réessaie toute seule régulièrement. Vous pouvez la laisser ouverte.</p>`; return; }
       if (!silencieux) toast(bloq ? 'Service des réponses momentanément indisponible : nouvel essai dans un instant' : 'Connexion impossible : ' + e.message); }
   };
@@ -368,7 +375,10 @@ remplir(); rendre();
         ${gereEnvoi() ? `<div class="stat"><b>${fs.filter(f => !f.envoye).length}</b><span>invitation(s) pas encore envoyée(s)</span></div>` : ''}
       </div>
       <div class="cartes-inv">
-        <div class="carte"><h3>Invitation générale</h3><p class="muet">Une seule invitation pour tout un groupe (famille élargie, groupe Messenger…) : chaque invité écrit son nom et le nombre de personnes en répondant, et vous voyez qui vient et qui ne vient pas.</p>
+        <div class="carte"><h3>Invitation générale</h3><p class="muet">Une seule invitation pour tout un groupe (famille élargie, groupe Messenger…) : chaque invité écrit son nom en répondant, et vous voyez qui vient et qui ne vient pas.</p>
+          <div class="reglage-lg" style="margin:0 0 10px;font-size:14px"><b>Nombre de personnes :</b>
+            <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="radio" name="lg-mode" value="libre" ${lgMode() === 'libre' ? 'checked' : ''}> L'invité indique combien ils seront, au plus <input type="number" id="lg-max" min="0" max="50" value="${lgMax() || ''}" placeholder="—" style="width:64px;padding:4px 6px"> personne(s) <span class="muet">(vide = sans limite)</span></label>
+            <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="lg-mode" value="aucun" ${lgMode() === 'aucun' ? 'checked' : ''}> Ne pas demander : juste « vient » ou « ne vient pas »</label></div>
           <div class="outils" style="margin:0"><a class="btn" target="_blank" href="${esc(lienGeneral)}">Voir</a><button class="btn plein" id="cp-gen2">Copier le lien général</button><button class="btn" id="part-gen2">📤 Partager</button></div></div>
         <div class="carte"><h3>Invitation personnelle</h3><p class="muet">Une invitation par famille, avec son nom, son nombre de places et le formulaire de réponse. Le lien se copie sur la ligne de chaque famille (« Copier son lien »).</p>
           <div class="outils" style="margin:0"><a class="btn" target="_blank" href="${esc(fs.length ? lienFamille(fs[0]) : lienGeneral)}">Voir un exemple</a></div></div>
@@ -380,6 +390,8 @@ remplir(); rendre();
       <div id="vue"></div>`;
     $$('[data-o]').forEach(b => b.onclick = () => { onglet = b.dataset.o; rendre(); });
     $('#cp-gen2').onclick = () => copier(lienGeneral);
+    $$('[name=lg-mode]').forEach(r => r.onchange = () => { sauverLG(r.value, $('#lg-max').value); });
+    $('#lg-max').onchange = () => { $('[name=lg-mode][value=libre]').checked = true; sauverLG('libre', $('#lg-max').value); };
     $('#part-gen2').onclick = e => Base.partager(e.currentTarget, lienGeneral, (projet.fiche && projet.fiche.titre) || '');
     $$('[data-cc]').forEach(b => b.onclick = () => { const c = b.dataset.cc; filtreCat = filtreCat === c || (c === '∅' && filtreCat === '∅') ? '' : c; onglet = 'invites'; rendre(); const l = $('.liste'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const v = $('#vue');
@@ -389,7 +401,7 @@ remplir(); rendre();
         <div class="puces" style="margin-bottom:10px">${[['tous', 'Tous'], ['vient', 'Viennent'], ['non', 'Ne viennent pas'], ['attente', 'En attente']].concat(gereEnvoi() ? [['pasenvoye', 'Pas encore envoyée']] : []).map(([k, t]) => `<button class="puce ${filtre === k ? 'actif' : ''}" data-f="${k}">${t}</button>`).join('')}${fs.some(f => f.cote) ? ' <span class="muet" style="margin:0 4px">·</span>' + [['', 'Tous les côtés']].concat(COTES.filter(c => fs.some(f => f.cote === c)).map(c => [c, c]), fs.some(f => !f.cote) ? [['∅', 'À classer']] : []).map(([k, t]) => `<button class="puce ${filtreCote === k ? 'actif' : ''}" data-co="${esc(k)}">${esc(t)}</button>`).join('') : ''}</div>
         ${(() => { const g = rs.filter(r => !r.code); if (!g.length) return ''; const gv = g.filter(r => r.presence === 'oui'), gn = g.filter(r => r.presence !== 'oui'), np = r => (Number(r.adultes) || 0) + (Number(r.enfants) || 0);
           return `<div class="carte-gen" style="background:#fff;border:1px solid #e6dccf;border-radius:16px;padding:14px 16px;margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">Réponses par le lien général <span class="muet" style="font-weight:400">· chaque invité a écrit son nom</span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><div style="color:#2e7d32;font-weight:700;margin-bottom:4px">✓ Viennent · ${gv.reduce((s, r) => s + np(r), 0)} personne(s)</div>${gv.map(r => `<div>${esc(r.nom || 'Sans nom')} <span class="muet">(${np(r) || '?'})</span></div>`).join('') || '<div class="muet">—</div>'}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><div style="color:#2e7d32;font-weight:700;margin-bottom:4px">✓ Viennent · ${lgMode() === 'aucun' ? gv.length + ' réponse(s)' : gv.reduce((s, r) => s + np(r), 0) + ' personne(s)'}</div>${gv.map(r => `<div>${esc(r.nom || 'Sans nom')}${lgMode() === 'aucun' ? '' : ` <span class="muet">(${np(r) || '?'})</span>`}</div>`).join('') || '<div class="muet">—</div>'}</div>
             <div><div style="color:#b23a3a;font-weight:700;margin-bottom:4px">✗ Ne viennent pas · ${gn.length}</div>${gn.map(r => `<div>${esc(r.nom || 'Sans nom')}</div>`).join('') || '<div class="muet">—</div>'}</div></div></div>`; })()}
         <div class="liste">${visibles.map(f => `<div class="fam" data-code="${esc(f.code)}">
             <div><div class="nom">${esc(f.nom)}</div><div class="details">${[f.cote, f.envoye ? '📨 envoyée' : (gereEnvoi() ? 'pas encore envoyée' : ''), f.categorie, 'Invités : ' + invA(f) + ' adulte(s)' + (invE(f) ? ', ' + invE(f) + ' enfant(s)' : ''), f.statut === 'vient' ? '✓ Viennent : ' + (f.adultes || 0) + ' adulte(s), ' + (f.enfants || 0) + ' enfant(s)' : '', f.repondu ? 'répondu le ' + new Date(f.repondu).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '', f.table ? 'Table ' + f.table : '', f.telephone].filter(Boolean).map(esc).join(' · ')}</div>
