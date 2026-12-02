@@ -3,7 +3,7 @@
  "slug": "invitation-a-notre-confirmatio-scn7",
  "version": 1,
  "cree": "2026-12-01T11:33:24.313Z",
- "modifie": "2026-12-02T06:22:32.744Z",
+ "modifie": "2026-12-02T06:54:09.014Z",
  "fiche": {
   "titre": "INVITATION À NOTRE CONFIRMATION",
   "type": "confirmation",
@@ -606,9 +606,12 @@
    "src": "medias/police-cntr99wk.otf"
   }
  ],
+ "livraison": {
+  "demo": "2026-12-02T06:34:08.248Z"
+ },
  "liens": {},
  "publication": {
-  "date": "2026-12-02T06:34:03.031Z",
+  "date": "2026-12-02T06:57:48.009Z",
   "firebase": null,
   "supabase": null
  },
@@ -616,7 +619,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-02T06:34:03.031Z",
+  "date": "2026-12-02T06:57:48.009Z",
   "studio": "Studio d'invitations"
  }
 }
