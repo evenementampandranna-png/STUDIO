@@ -97,8 +97,8 @@
 <div id="erreur" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
 <div id="toast"></div>
-<script src="../config.js?v=202612021650"></script>
-<script src="../moteur/base.js?v=202612021650"></script>
+<script src="../config.js?v=202612021700"></script>
+<script src="../moteur/base.js?v=202612021700"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 (async function () {
@@ -262,9 +262,9 @@ remplir(); rendre();
   let D = { familles: [], reponses: [] }, filtre = 'tous', cherche = '', onglet = 'invites';
   // ligne de réglage « __lg » (lien général) rangée avec les familles : on la met à part
   function normaliser(d) { d = d || { familles: [], reponses: [] }; const fs = d.familles || []; d.lg = fs.find(f => f.code === '__lg') || d.lg || null; d.familles = fs.filter(f => !/^__/.test(f.code || '')); return d; }
-  const lgMode = () => D.lg && D.lg.categorie === 'aucun' ? 'aucun' : 'libre', lgMax = () => D.lg ? Number(D.lg.places) || 0 : 0;
+  const lgMode = () => D.lg && (D.lg.categorie === 'aucun' || D.lg.table === 'aucun' || D.lg.table_nom === 'aucun') ? 'aucun' : 'libre', lgMax = () => D.lg ? Number(D.lg.places) || 0 : 0;
   async function sauverLG(mode, max) {
-    const row = { code: '__lg', nom: '', categorie: mode, places: Math.max(0, Math.min(50, Number(max) || 0)), statut: 'attente' };
+    const row = { code: '__lg', nom: '', categorie: mode, table: mode, places: Math.max(0, Math.min(50, Number(max) || 0)), statut: 'attente' };
     D.lg = row; try { await Base.rpc(conf, 'inv_hote_familles', { p_evt: projet.id, p_cle: cle, p_familles: [row] }); toast('✓ Réglage du lien général enregistré'); } catch (e) { toast('Réglage non enregistré : ' + e.message, 5000); }
   }
   let vues = null;   // réponses déjà vues : les nouvelles sont annoncées
@@ -279,7 +279,7 @@ remplir(); rendre();
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = document.title.replace(/^\(\d+\) /, ''); });
   const lire = async (silencieux) => {
-    try { D = normaliser(await Base.rpc(conf, 'inv_hote_lire', { p_evt: projet.id, p_cle: cle })); try { localStorage.setItem('hote.donnees.' + slug, JSON.stringify(D)); } catch (er) {} $('#indispo').hidden = true; annoncer(); rendre(); $('.etat-sync') && ($('.etat-sync').textContent = 'À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); }
+    try { D = normaliser(await Base.rpc(conf, 'inv_hote_lire', { p_evt: projet.id, p_cle: cle })); if (D.lg && D.lg.categorie && (D.lg.table || D.lg.table_nom || '') !== D.lg.categorie) sauverLG(D.lg.categorie, D.lg.places); try { localStorage.setItem('hote.donnees.' + slug, JSON.stringify(D)); } catch (er) {} $('#indispo').hidden = true; annoncer(); rendre(); $('.etat-sync') && ($('.etat-sync').textContent = 'À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); }
     catch (e) {
       // base de données changée : tant que le studio n'a pas recopié cet événement, on patiente au lieu de dire « invalide »
       if (/invalide|inconnu/i.test(e.message) && !D.familles.length) { try { const n = await Base.confActuelle(conf); if (n && n.url !== conf.url) { const z = $('#indispo'); z.hidden = false; z.innerHTML = `<h2>⏳ Transfert en cours</h2><p>Le studio installe une nouvelle base de données. Votre liste d'invités y est recopiée dès que le studio qui a publié l'invitation est ouvert.</p><p class="muet">Cette page réessaie toute seule régulièrement. Vous pouvez la laisser ouverte.</p>`; return; } } catch (er) {} }

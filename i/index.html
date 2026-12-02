@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612021650"></script>
-<script src="../moteur/moteur.js?v=202612021650"></script>
-<script src="../moteur/fabrique.js?v=202612021650"></script>
-<script src="../moteur/base.js?v=202612021650"></script>
+<script src="../config.js?v=202612021700"></script>
+<script src="../moteur/moteur.js?v=202612021700"></script>
+<script src="../moteur/fabrique.js?v=202612021700"></script>
+<script src="../moteur/base.js?v=202612021700"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -221,7 +221,7 @@
   // lien général : réglage de l'organisateur (nombre de personnes demandé avec un maximum, ou juste « vient / ne vient pas »)
   let REG_LG = { mode: 'libre', max: 0 };
   if (!famille && sbConf) {
-    try { const r = await Promise.race([Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: '__lg' }), new Promise(ok => setTimeout(() => ok(null), 3000))]); if (r) REG_LG = { mode: r.categorie === 'aucun' ? 'aucun' : 'libre', max: Number(r.places) || 0 }; } catch (e) {}
+    try { const r = await Promise.race([Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: '__lg' }), new Promise(ok => setTimeout(() => ok(null), 3000))]); if (r) REG_LG = { mode: (r.table === 'aucun' || r.categorie === 'aucun') ? 'aucun' : 'libre', max: Number(r.places) || 0 }; } catch (e) {}
     if (REG_LG.mode === 'aucun') (projet.plans || []).forEach(p => { p.calques = (p.calques || []).filter(c => c.type !== 'compteur'); });
   }
   const aCompteurs = (projet.plans || []).some(p => (p.calques || []).some(c => c.type === 'compteur'));
