@@ -474,7 +474,7 @@
         const srcs = [...new Set(p.plans.flatMap(pl => [pl.fond && pl.fond.media].concat((pl.calques || []).map(c => c.media))).concat(p.musique ? [p.musique.src] : []).filter(x => /^idb:/.test(x || '')))];
         for (const src of srcs) { try { await this.envoyerSrc(src); } catch (e) { console.warn('équipe : envoi', src, e.message); } }
         const loc = src => (src && this.urlDe(src)) || src;
-        const d = JSON.parse(JSON.stringify(p)); delete d.cle_hote;
+        const d = JSON.parse(JSON.stringify(p)); delete d.cle_hote; delete d.cle_hote_demo;
         d.plans.forEach(pl => { if (pl.fond) pl.fond.media = loc(pl.fond.media); (pl.calques || []).forEach(c => { if (c.media) c.media = loc(c.media); }); });
         if (d.musique && d.musique.src) d.musique.src = loc(d.musique.src);
         for (const x of (d.polices_perso || [])) { if (/^idb:/.test(x.src || '')) { try { const b = await IDB.lire(x.src); if (b && b.size < 1.5e6) x.src = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); } catch (e) {} } }
@@ -1289,7 +1289,7 @@
     $$('[data-evt-fiche]').forEach(b => b.onclick = () => { location.hash = '#/p/' + b.dataset.evtFiche + '/fiche'; });
     $$('[data-evt-dup]').forEach(b => b.onclick = () => {
       const src = projets[b.dataset.evtDup]; const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.slug = (c.slug || 'evenement').replace(/-[a-z0-9]{4}$/, '') + '-' + c.id.slice(0, 4);
-      ['publie', 'cle_hote', 'vitrine', 'vitrine_publiee', 'licence', 'commande'].forEach(k => delete c[k]); c.fiche.titre = (c.fiche.titre || '') + ' (copie)'; c.modifie = new Date().toISOString();
+      ['publie', 'cle_hote', 'cle_hote_demo', 'hote_demo', 'vitrine', 'vitrine_publiee', 'licence', 'commande'].forEach(k => delete c[k]); c.fiche.titre = (c.fiche.titre || '') + ' (copie)'; c.modifie = new Date().toISOString();
       projets[c.id] = c; sauverProjets(); toast('Copie créée'); vueAccueil();
     });
     $$('[data-evt-suppr]').forEach(b => b.onclick = async () => {
@@ -1325,7 +1325,7 @@
     const src = await projetEquipeLire(id);
     if (!src || !src.plans) throw new Error('Invitation introuvable en ligne');
     const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.slug = (c.slug || 'copie').replace(/-[a-z0-9]{4}$/, '') + '-' + c.id.slice(0, 4);
-    ['publie', 'cle_hote', 'vitrine', 'vitrine_publiee', 'licence', 'commande', 'retire', 'publie_avant'].forEach(k => delete c[k]);
+    ['publie', 'cle_hote', 'cle_hote_demo', 'hote_demo', 'vitrine', 'vitrine_publiee', 'licence', 'commande', 'retire', 'publie_avant'].forEach(k => delete c[k]);
     c.fiche.titre = (c.fiche.titre || '') + ' (copie)'; c.statut = 'brouillon'; c.modifie = new Date().toISOString();
     await recevoirPolices(c);
     projets[c.id] = c; sauverProjets();
@@ -4641,7 +4641,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     delete pub.familles; delete pub.historique_ia; delete pub.message_envoi;
     if (pub.fiche) delete pub.fiche.texte_source;
     pub.publication = { date: new Date().toISOString(), firebase: reglages.firebase || null, supabase: reglages.supabase || null };
-    delete pub.cle_hote; delete pub.supprimes;
+    delete pub.cle_hote; delete pub.cle_hote_demo; delete pub.hote_demo; delete pub.supprimes;
     pub.langues = [p.fiche.langue].concat((p.langues || []).filter(l => l !== p.fiche.langue));
     if (!apercu) pub.plans.forEach(pl => { (pl.calques || []).forEach(c => { if (c.media && /^idb:/.test(c.media)) c.media = 'medias/' + c.media.slice(4); }); if (pl.fond && /^idb:/.test(pl.fond.media)) pl.fond.media = 'medias/' + pl.fond.media.slice(4); });
     if (!apercu && pub.musique && /^idb:/.test(pub.musique.src)) pub.musique.src = 'medias/' + pub.musique.src.slice(4);
@@ -5155,7 +5155,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         await publierProjet(p, { demo: true }, t => { z.textContent = t; });
         p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p);
         const l = lienDemo(p); copier(l);
-        z.innerHTML = `✓ Lien copié (marqué « DÉMO », valable 2 jours, prêt dans 3–5 minutes) : <a href="${esc(l)}" target="_blank">${esc(l)}</a> · <a href="https://wa.me/?text=${encodeURIComponent('Voici le lien test de l\'invitation « ' + (p.fiche.titre || '') + ' » (valable 2 jours) : ' + l)}" target="_blank">Envoyer sur WhatsApp</a>`;
+        const h = lienHoteDemo(p);
+        z.innerHTML = `✓ Lien copié (marqué « DÉMO », valable 2 jours, prêt dans 3–5 minutes) : <a href="${esc(l)}" target="_blank">${esc(l)}</a>${h ? `<br>Espace organisateur (test) : <a href="${esc(h)}" target="_blank">ouvrir</a>` : ''} · <a href="https://wa.me/?text=${encodeURIComponent('Voici le lien test de l\'invitation « ' + (p.fiche.titre || '') + ' » (valable 2 jours) : ' + l + (h ? '\nVotre espace organisateur (test) : ' + h : ''))}" target="_blank">Envoyer sur WhatsApp</a>`;
       } catch (e) { z.textContent = 'Échec : ' + e.message; }
       apP.disabled = false;
     };
@@ -5332,6 +5333,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
   let conditionsVitrine = Stock.lire('studio.vitrine.conditions', null);
   const urlSiteAbs = () => new URL(urlSite(), location.href).href;
   const lienDemo = p => urlSiteAbs() + 'i/?p=' + encodeURIComponent(p.slug + '-demo');
+  const lienHoteDemo = p => p.hote_demo && p.cle_hote_demo ? urlSiteAbs() + 'hote/?p=' + encodeURIComponent(p.slug + '-demo') + '#' + p.cle_hote_demo : '';
 
   // Publication d'une invitation (version finale, ou démo filigranée sans réponses)
   async function publierProjet(p, opts, etat) {
@@ -5364,6 +5366,15 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       slug = p.slug + '-demo';
       pub.demo = { date: new Date().toISOString(), studio: (conditionsVitrine || CONDITIONS_DEFAUT).studio || '' };
       pub.liens = {}; delete pub.licence; pub.publication = Object.assign({}, pub.publication, { supabase: null, firebase: null });
+      // espace organisateur de test : un événement « -demo » à part dans la base, pour que le client essaie tout (ajout d'invités, réponses)
+      if (reglages.supabase) {
+        etat('Espace organisateur de test…');
+        if (!p.cle_hote_demo) p.cle_hote_demo = Base.cle();
+        try {
+          await Base.rpc(reglages.supabase, 'inv_studio_publier', { p_evt: p.id + '-demo', p_cle: p.cle_hote_demo, p_titre: (p.fiche.titre || '') + ' (DÉMO)', p_slug: slug, p_langue: p.fiche.langue || 'fr' });
+          pub.id = p.id + '-demo'; pub.publication.supabase = reglages.supabase; p.hote_demo = true;
+        } catch (e) { p.hote_demo = false; toast('Démo publiée sans espace organisateur de test (base : ' + e.message + ')', 8000); }
+      }
     }
     await GitHub.envoyer('projets/' + slug + '.json', JSON.stringify(pub, null, 1), (opts.demo ? 'Démo ' : 'Invitation ') + p.fiche.titre);
     await GitHub.envoyer('projets/' + slug + '.js', enJS(slug, pub), (opts.demo ? 'Démo ' : 'Invitation ') + p.fiche.titre + ' (js)');
@@ -5479,7 +5490,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     let p;
     if (modele && modele.plans) {
       p = modele; p.id = uid(); p.slug = (fiche.titre || 'invitation').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) + '-' + Math.random().toString(36).slice(2, 6);
-      ['publie', 'cle_hote', 'vitrine', 'vitrine_publiee', 'vitrine_noms', 'reponses_generales', 'liens', 'publication', 'demo', 'licence', 'livraison'].forEach(k => delete p[k]);
+      ['publie', 'cle_hote', 'cle_hote_demo', 'hote_demo', 'vitrine', 'vitrine_publiee', 'vitrine_noms', 'reponses_generales', 'liens', 'publication', 'demo', 'licence', 'livraison'].forEach(k => delete p[k]);
       p.familles = []; p.historique_ia = []; p.cree = p.modifie = new Date().toISOString();
       // remplacer les informations du modèle par celles du client, dans tous les textes
       etat('Textes du client…');
@@ -5538,8 +5549,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     return `<div class="carte pile carte-livraison"><h3>📦 Livraison au client${p.commande ? ' · commande ' + esc(p.commande) : ''}</h3>
       <div class="deux"><label class="champ">Client<input type="text" id="lv-nom" value="${esc((p.client || {}).nom || '')}" placeholder="Nom du client"></label><label class="champ">WhatsApp du client<input type="text" id="lv-tel" value="${esc((p.client || {}).telephone || '')}" placeholder="034 00 000 00"></label></div>
       <ol class="etat-liste">
-        <li class="${L.demo ? 'fait' : ''}"><b>Démo</b> : invitation marquée « DÉMO », réponses désactivées, pour validation. Le lien est <b>valable 2 jours</b> (« Republier la démo » le prolonge). ${L.demo ? '✓ envoyée le ' + esc(new Date(L.demo).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (Date.now() - Date.parse(L.demo) > 2 * 864e5 ? ' · <b style="color:#b3261e">lien expiré</b>' : ' · expire le ' + esc(new Date(Date.parse(L.demo) + 2 * 864e5).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))) : ''}
-          <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-demo" ${pret ? '' : 'disabled'}>${L.demo ? 'Republier la démo' : 'Publier la démo'}</button><button class="btn petit" id="lv-film-demo">🎬 Film démo (filigrane)</button>${L.demo ? `<a class="btn petit" target="_blank" href="${esc(lienDemo(p))}">Voir la démo ↗</a><button class="btn petit" id="lv-wa-demo">💬 Envoyer la démo au client</button>` : ''}</div></li>
+        <li class="${L.demo ? 'fait' : ''}"><b>Démo</b> : invitation marquée « DÉMO », pour validation, avec un <b>espace organisateur de test</b> (le client ajoute des invités, confirme, voit les réponses). Le lien est <b>valable 2 jours</b> (« Republier la démo » le prolonge). ${L.demo ? '✓ envoyée le ' + esc(new Date(L.demo).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + (Date.now() - Date.parse(L.demo) > 2 * 864e5 ? ' · <b style="color:#b3261e">lien expiré</b>' : ' · expire le ' + esc(new Date(Date.parse(L.demo) + 2 * 864e5).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))) : ''}
+          <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-demo" ${pret ? '' : 'disabled'}>${L.demo ? 'Republier la démo' : 'Publier la démo'}</button><button class="btn petit" id="lv-film-demo">🎬 Film démo (filigrane)</button>${L.demo ? `<a class="btn petit" target="_blank" href="${esc(lienDemo(p))}">Voir la démo ↗</a><button class="btn petit" id="lv-wa-demo">💬 Envoyer la démo au client</button>` : ''}</div>${L.demo ? (lienHoteDemo(p) ? `<div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><span class="muet" style="font-size:12.5px">Espace organisateur (test) :</span><a class="btn petit" target="_blank" href="${esc(lienHoteDemo(p))}">Ouvrir ↗</a><button class="btn petit" id="lv-cp-hote-demo">Copier le lien</button></div>` : '<div class="muet" style="font-size:12.5px;margin-top:4px">Pour avoir l\'espace organisateur de test, cliquez « Republier la démo ».</div>') : ''}</li>
         <li class="${L.finale ? 'fait' : ''}"><b>Version finale</b> : sans filigrane, réponses enregistrées dans la base, avec un <b>code licence</b> personnel (l'invitation ne marche que pour cet événement ; la licence peut être désactivée). ${p.licence ? '🔑 ' + esc(p.licence.code) : ''}
           <label class="cases" style="margin-top:6px"><input type="checkbox" id="lv-paye" ${L.paye ? 'checked' : ''}> Paiement reçu</label>
           <div class="ligne" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn petit plein" id="lv-finale" ${pret && reglages.supabase && Equipe.admin() ? '' : 'disabled'} ${Equipe.actif() && !Equipe.admin() ? 'title="Réservé à l\'admin de l\'équipe : demandez-lui de livrer la version finale quand le paiement est reçu"' : ''}>${L.finale ? 'Republier la version finale' : 'Livrer la version finale'}</button>${L.finale ? '<button class="btn petit" id="lv-wa-finale">💬 Envoyer la version finale au client</button>' : ''}</div>${Equipe.actif() && !Equipe.admin() && !L.finale ? '<div class="muet" style="font-size:12.5px;margin-top:4px">La version finale est livrée par l\'admin de l\'équipe (quand le paiement est reçu) : préparez tout, puis prévenez-le.</div>' : ''}
@@ -5558,7 +5569,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }
       catch (err) { etat('Erreur : ' + err.message); } eng.filigrane = null; bf.disabled = false;
     };
-    const w1 = $('#lv-wa-demo'); if (w1) w1.onclick = () => wa(`Bonjour ${client().nom || ''}, voici la version de démonstration de votre invitation « ${p.fiche.titre} » : ${lienDemo(p)}\nElle est marquée « DÉMO », les réponses n'y sont pas enregistrées, et le lien est valable 2 jours. Dites-nous si tout vous convient ou ce qu'il faut corriger. La version finale vous sera envoyée après le paiement du solde.`);
+    const ch = $('#lv-cp-hote-demo'); if (ch) ch.onclick = () => { copier(lienHoteDemo(p)); toast('Lien de l\'espace organisateur (test) copié'); };
+    const w1 = $('#lv-wa-demo'); if (w1) w1.onclick = () => wa(`Bonjour ${client().nom || ''}, voici la version de démonstration de votre invitation « ${p.fiche.titre} » :\n• Invitation (démo) : ${lienDemo(p)}${lienHoteDemo(p) ? `\n• Votre espace organisateur (test) : ${lienHoteDemo(p)}\n  Essayez : ajoutez des invités, envoyez-vous un lien, confirmez, et regardez les réponses arriver.` : ''}\nTout est marqué « DÉMO » et valable 2 jours ; les essais seront effacés dans la version finale. Dites-nous si tout vous convient ou ce qu'il faut corriger. La version finale vous sera envoyée après le paiement du solde.`);
     const pa = $('#lv-paye'); if (pa) pa.onchange = () => { p.livraison = Object.assign({}, p.livraison, { paye: pa.checked }); enregistrer(p); if (pa.checked) statut('payee'); };
     const b2 = $('#lv-finale'); if (b2) b2.onclick = async () => {
       if (!$('#lv-paye').checked && !confirm('Le paiement n\'est pas coché comme reçu. Livrer quand même la version finale ?')) return;
@@ -6069,7 +6081,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       try {
         const src = await Equipe.rpc('equipe_modele', { p_projet: b.dataset.modele }); if (!src) return toast('Modèle introuvable');
         const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.slug = (c.slug || 'modele') + '-' + c.id.slice(0, 4);
-        ['publie', 'cle_hote', 'familles', 'vitrine', 'vitrine_publiee', 'reponses_generales'].forEach(k => delete c[k]); c.familles = [];
+        ['publie', 'cle_hote', 'cle_hote_demo', 'hote_demo', 'familles', 'vitrine', 'vitrine_publiee', 'reponses_generales'].forEach(k => delete c[k]); c.familles = [];
         c.fiche.titre = (c.fiche.titre || 'Modèle') + ' (copie)';
         await recevoirPolices(c);
         projets[c.id] = c; sauverProjets(); toast('Nouvel événement créé à partir du modèle'); location.hash = '#/p/' + c.id + '/plans';
@@ -6469,7 +6481,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         try {
           const src = await Equipe.rpc('equipe_projet', { p_projet: b.dataset.copie });
           if (!src) return toast('Projet introuvable');
-          const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.slug = (c.slug || 'copie') + '-' + c.id.slice(0, 4); delete c.publie; delete c.cle_hote; c.fiche.titre = (c.fiche.titre || '') + ' (copie)';
+          const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.slug = (c.slug || 'copie') + '-' + c.id.slice(0, 4); delete c.publie; delete c.cle_hote; delete c.cle_hote_demo; delete c.hote_demo; c.fiche.titre = (c.fiche.titre || '') + ' (copie)';
           await recevoirPolices(c);
           projets[c.id] = c; sauverProjets();
           const manque = c.plans.some(pl => /^idb:/.test((pl.fond || {}).media || '') || (pl.calques || []).some(x => /^idb:/.test(x.media || '')));

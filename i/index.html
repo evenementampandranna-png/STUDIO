@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612021010"></script>
-<script src="../moteur/moteur.js?v=202612021010"></script>
-<script src="../moteur/fabrique.js?v=202612021010"></script>
-<script src="../moteur/base.js?v=202612021010"></script>
+<script src="../config.js?v=202612021039"></script>
+<script src="../moteur/moteur.js?v=202612021039"></script>
+<script src="../moteur/fabrique.js?v=202612021039"></script>
+<script src="../moteur/base.js?v=202612021039"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -158,7 +158,8 @@
   if (code && sbConf) { try { const f = await Base.rpc(sbConf, 'inv_famille', { p_evt: projet.id, p_code: code }); if (f) famille = Object.assign({}, famille || {}, f); } catch (e) { console.warn('Base', e); } }
   if (apercu && q.get('test') === '1') famille = { code: 'TEST', nom: 'Fianakaviana Rakoto', places: 4, adultes: 2, enfants: 2 };
   // démo envoyée au client : exactement comme l'aperçu du studio (famille test, confirmation et remerciement pour tous)
-  if (projet.demo && typeof projet.demo === 'object') {
+  // (démo avec espace organisateur de test : vraies réponses, comme la version finale)
+  if (projet.demo && typeof projet.demo === 'object' && !sbConf) {
     projet = Fabrique.confirmationPourTous(projet);
     if (!famille) { const k = Object.keys(projet.liens || {})[0]; famille = k ? Object.assign({ code: k }, projet.liens[k]) : { code: 'TEST', nom: 'Fianakaviana Rakoto', places: 4, adultes: 2, enfants: 2 }; }
   }
@@ -221,7 +222,7 @@
   if (projet.demo && typeof projet.demo === 'object') {   // démo envoyée au client (pas les modèles de la vitrine)
     moteur.filigrane = 'DÉMO';
     const bd = document.createElement('div'); bd.id = 'bandeau-demo';
-    bd.textContent = fiche.langue === 'mg' ? 'Fanandramana (DÉMO) — tsy voatahiry ny valiny' : 'Version de démonstration — les réponses ne sont pas enregistrées';
+    bd.textContent = sbConf ? (fiche.langue === 'mg' ? 'Fanandramana (DÉMO)' : 'Version de démonstration') : fiche.langue === 'mg' ? 'Fanandramana (DÉMO) — tsy voatahiry ny valiny' : 'Version de démonstration — les réponses ne sont pas enregistrées';
     document.body.appendChild(bd);
     // comme l'aperçu du studio : sans réponse, le film continue tout seul vers le remerciement (10 s)
     let entree = 0, dejaMerci = false;
@@ -286,7 +287,7 @@
     b.querySelectorAll('[data-fermer]').forEach(x => x.onclick = () => { b.style.display = 'none'; });
     if (o.auto) tBandeau = setTimeout(() => { b.style.display = 'none'; }, o.auto);
   }
-  const demo = /^demo-/.test(slug || '') || !!projet.demo || !!apercu;   // aperçu du studio : comme une démo (réponse non enregistrée, remerciement tout de suite)   // vitrine ou version de démonstration : rien n'est enregistré
+  const demo = /^demo-/.test(slug || '') || (!!projet.demo && !sbConf) || !!apercu;   // aperçu du studio : comme une démo (réponse non enregistrée, remerciement tout de suite)   // vitrine ou version de démonstration : rien n'est enregistré
   function messageReponse(presence, form) {
     const nom = famille ? famille.nom : '';
     if (fiche.langue === 'mg') return presence ? `Salama! ${nom}: ho tonga izahay. Olon-dehibe ${form.adultes || 0}, ankizy ${form.enfants || 0}. Misaotra!` : `Salama! ${nom}: miala tsiny fa tsy ho afaka izahay. Misaotra tamin'ny fanasana!`;

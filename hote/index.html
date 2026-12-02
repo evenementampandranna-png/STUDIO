@@ -97,8 +97,8 @@
 <div id="erreur" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
 <div id="toast"></div>
-<script src="../config.js?v=202612021010"></script>
-<script src="../moteur/base.js?v=202612021010"></script>
+<script src="../config.js?v=202612021039"></script>
+<script src="../moteur/base.js?v=202612021039"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 (async function () {
@@ -113,6 +113,12 @@
   /* ---- L'invitation publiée (titre, langue, base) ---- */
   let projet = null;
   try { const r = await fetch('../projets/' + encodeURIComponent(slug) + '.json?v=' + Date.now()); if (r.ok) projet = await r.json(); } catch (e) {}
+  if (!projet && /\.github\.io$/.test(location.hostname)) {   // tout juste publiée : lecture directe du dépôt
+    const own = location.hostname.split('.')[0], rep = location.pathname.split('/')[1] || '';
+    try { const r = await fetch(`https://raw.githubusercontent.com/${own}/${rep}/main/projets/${encodeURIComponent(slug)}.json?v=${Date.now()}`, { cache: 'no-store' }); if (r.ok) projet = await r.json(); } catch (e) {}
+  }
+  if (projet && projet.demo && typeof projet.demo === 'object' && projet.demo.date && Date.now() - Date.parse(projet.demo.date) > 2 * 864e5)
+    return erreur('<h2>Démonstration expirée</h2><p class="muet">Cet espace organisateur de test était valable 2 jours. Contactez le studio pour un nouveau lien, ou pour recevoir la version finale.</p>');
   if (!projet) return erreur('<h2>Invitation introuvable</h2><p class="muet">L\'invitation n\'est pas encore publiée, ou le lien est incorrect.</p>');
   const conf = projet.publication && projet.publication.supabase;
   if (!conf) return erreur('<h2>Espace organisateur non activé</h2><p class="muet">Le studio doit activer la base des invités (Réglages → Base des invités) puis republier l\'invitation.</p>');
@@ -120,6 +126,12 @@
   const mg = fiche.langue === 'mg';
   document.title = 'Organisateur — ' + (fiche.titre || '');
   $('#titre').textContent = fiche.titre || 'Invitation';
+  if (projet.demo && typeof projet.demo === 'object') {
+    const b = document.createElement('div');
+    b.style.cssText = 'background:#7a1f2b;color:#fff;text-align:center;padding:8px 12px;font:600 14px system-ui,sans-serif';
+    b.textContent = mg ? 'Fanandramana (DÉMO) — azonao andramana daholo; ho voafafa ireo fanandramana ao amin\'ny version farany' : 'Espace de démonstration — essayez tout librement ; ces essais seront effacés dans la version finale';
+    document.body.prepend(b);
+  }
   const dateTxt = fiche.date ? new Date(fiche.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   $('#sous-titre').textContent = [dateTxt, fiche.date_limite ? 'réponses jusqu\'au ' + new Date(fiche.date_limite + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : ''].filter(Boolean).join(' · ');
   const base = location.href.replace(/hote\/.*$/, '');
