@@ -5099,7 +5099,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           <div class="ligne" style="margin-top:4px"><button class="btn plein" id="ap-partage">🔗 Lien test à partager (valable 2 jours)</button></div><div class="muet" id="ap-partage-etat" style="font-size:12.5px"></div></div>
         <div class="carte pile"><h3>Musique du film</h3>
           <p class="muet">${p.musique ? 'Musique : ' + esc(p.musique.nom || p.musique.src) : 'Aucune musique. Utilisez une piste dont vous avez les droits.'}</p>
-          <div class="ligne"><label class="btn">${p.musique ? 'Changer' : 'Ajouter une musique'}<input type="file" id="musique" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.wma,.aif,.aiff,.aifc,.caf,.amr,.3gp,.3ga,.webm,.weba,.mka,.mp2,.mpga,.ac3,.mp4,.m4v,.mov,.mkv,.avi" hidden></label>${p.musique ? '<button class="btn danger" id="musique-suppr">Retirer</button><button class="btn" id="musique-verif" title="Reconnaître la chanson et ses droits">🎵 Vérifier les droits</button>' : ''}</div>
+          <div class="ligne"><label class="btn">${p.musique ? 'Changer' : 'Ajouter une musique'}<input type="file" id="musique" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.wma,.aif,.aiff,.aifc,.caf,.amr,.3gp,.3ga,.webm,.weba,.mka,.mp2,.mpga,.ac3,.mp4,.m4v,.mov,.mkv,.avi" hidden></label>${p.musique ? '<button class="btn" id="musique-couper">✂ Couper / régler</button><button class="btn danger" id="musique-suppr">Retirer</button><button class="btn" id="musique-verif" title="Reconnaître la chanson et ses droits">🎵 Vérifier les droits</button>' : ''}</div>
           ${p.musique ? blocDroits(p.musique.droits || { statut: 'inconnu' }) : ''}
           ${p.musique ? `<label class="champ">Volume<input type="range" id="volume" min="0" max="1" step="0.05" value="${p.musique.volume != null ? p.musique.volume : 0.8}"></label>` : ''}</div>
         <div class="carte pile"><h3>Film vidéo</h3>
@@ -5194,6 +5194,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       try { const b = await IDB.lire(p.musique.src); if (!b) throw new Error('fichier de la musique introuvable'); const d = await verifierDroits(b, b, p.musique.nom); d.autorise = !!(p.musique.droits && p.musique.droits.autorise); p.musique.droits = d; enregistrer(p); ongletPublier(p); toast(d.statut === 'protege' ? '⚠ Chanson protégée reconnue' : d.statut === 'probable' ? '⚠ Chanson du commerce probable' : 'Aucune chanson protégée trouvée'); }
       catch (e) { toast(e.message); mv.disabled = false; mv.textContent = '🎵 Vérifier les droits'; }
     };
+    const mc = $('#musique-couper'); if (mc) mc.onclick = () => modaleMusique(p, () => ongletPublier(p));
     const ms = $('#musique-suppr'); if (ms) ms.onclick = () => { p.musique = null; enregistrer(p); ongletPublier(p); };
     const vol = $('#volume'); if (vol) vol.oninput = e => { p.musique.volume = Number(e.target.value); enregistrer(p); };
     const eng = new Moteur($('#scene-film'), { mode: 'rendu', resolveur: resoudre });
