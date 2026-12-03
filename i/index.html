@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612031523"></script>
-<script src="../moteur/moteur.js?v=202612031523"></script>
-<script src="../moteur/fabrique.js?v=202612031523"></script>
-<script src="../moteur/base.js?v=202612031523"></script>
+<script src="../config.js?v=202612031550"></script>
+<script src="../moteur/moteur.js?v=202612031550"></script>
+<script src="../moteur/fabrique.js?v=202612031550"></script>
+<script src="../moteur/base.js?v=202612031550"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -254,9 +254,11 @@
     const debutM = Number(projet.musique.debut) || 0;
     musique.volume = projet.musique.volume != null ? projet.musique.volume : .8;
     musique.addEventListener('loadedmetadata', () => { if (debutM) musique.currentTime = debutM; }, { once: true });
-    musique.addEventListener('ended', () => { musique.currentTime = debutM; musique.play().catch(() => {}); });
+    // fin de la chanson : elle reprend au début seulement pendant le film ; après (confirmation, remerciement) elle s'arrête
+    const apresFilm = () => { const m = window.moteurInvitation, p = m && m.planCourant && m.planCourant(); return !!(p && (p.role === 'confirmation' || p.role === 'remerciement')); };
+    musique.addEventListener('ended', () => { musique.currentTime = debutM; if (apresFilm()) { musique._finie = true; musique.pause(); } else musique.play().catch(() => {}); });
     const finM = Number(projet.musique.fin) || 0;   // chanson coupée par le studio : on reboucle sur le morceau choisi
-    if (finM > debutM) musique.addEventListener('timeupdate', () => { if (musique.currentTime >= finM) musique.currentTime = debutM; });
+    if (finM > debutM) musique.addEventListener('timeupdate', () => { if (musique.currentTime >= finM) { musique.currentTime = debutM; if (apresFilm()) { musique._finie = true; musique.pause(); } } });
     $('#son').style.display = 'block';
     $('#son').onclick = () => { if (musique.paused) { musique.play(); $('#son').textContent = '♪'; } else { musique.pause(); $('#son').textContent = '×'; } };
   }
@@ -272,7 +274,7 @@
       if (finDuFilm(p) && !finie && $('#pause').textContent !== '▶') {
         finie = true; musique._finie = true; clearInterval(fondu);
         fondu = setInterval(() => { musique.volume = Math.max(0, musique.volume - volM / 20); if (musique.volume <= 0.001) { clearInterval(fondu); musique.pause(); musique.volume = volM; } }, 100);
-      } else if (p && !horsFilm(p) && finie) {
+      } else if (p && !horsFilm(p) && (finie || musique._finie)) {
         finie = false; musique._finie = false; clearInterval(fondu); musique.volume = volM; musique.currentTime = debutM;
         if ($('#son').textContent !== '×' && $('#pause').textContent !== '▶') musique.play().catch(() => {});
       }
