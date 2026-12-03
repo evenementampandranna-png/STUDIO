@@ -4054,7 +4054,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           c.innerHTML = `<b>${esc(m.nom || 'Chanson')}</b>
             <audio id="mu-a" controls preload="metadata" style="width:100%"></audio>
             <div class="deux"><label class="champ">Commencer à (secondes)<div class="ligne"><input type="number" id="mu-debut" min="0" step="0.5" value="${Number(m.debut) || 0}" style="width:110px"><button class="btn petit" id="mu-ici">Position actuelle</button></div></label>
-            <label class="champ">Couper à (secondes) <span class="muet">— vide = jusqu'au bout</span><div class="ligne"><input type="number" id="mu-fin" min="0" step="0.5" value="${Number(m.fin) || ''}" placeholder="—" style="width:110px"><button class="btn petit" id="mu-ici-fin">Position actuelle</button></div></label>
+            <label class="champ">Couper à (secondes, dans la chanson) <span class="muet">— vide = jusqu'au bout</span><div class="ligne"><input type="number" id="mu-fin" min="0" step="0.5" value="${Number(m.fin) || ''}" placeholder="—" style="width:110px"><button class="btn petit" id="mu-ici-fin">Position actuelle</button><button class="btn petit" id="mu-fin-film">⏱ Jusqu'à la fin du film</button></div></label>
+            <div class="muet" id="mu-calc" style="margin:-4px 0 0;font-size:13px"></div>
             <label class="champ">Volume<input type="range" id="mu-vol" min="0" max="1" step="0.05" value="${m.volume != null ? m.volume : 0.8}"></label></div>
             <p class="muet" style="margin:0">Astuce : écoutez, mettez en pause au bon moment (après l'introduction par exemple), puis « Position actuelle ».</p>
             <div class="ligne"><button class="btn petit" id="mu-test">▶ Écouter depuis le début choisi</button><label class="btn petit">Changer de chanson<input type="file" id="mu-f" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.wma,.aif,.aiff,.aifc,.caf,.amr,.3gp,.3ga,.webm,.weba,.mka,.mp2,.mpga,.ac3,.mp4,.m4v,.mov,.mkv,.avi" hidden></label><button class="btn petit danger" id="mu-suppr">Retirer</button><button class="btn plein" id="mu-ok">Terminé</button></div>`;
@@ -4064,6 +4065,13 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           $('#mu-ici', box).onclick = () => { m.debut = Math.round(a.currentTime * 2) / 2; $('#mu-debut', box).value = m.debut; fin(); toast('La chanson commencera à ' + m.debut + ' s'); };
           $('#mu-vol', box).oninput = e => { m.volume = Number(e.target.value); a.volume = m.volume; fin(); };
           segmentMusique(a, m);
+          // durée du film (comme le film enregistré : les plans fixes comptent 6 s) et moment où la chanson s'arrête dans le film
+          const dureeFilm = (p.plans || []).filter(x => ['ouverture', 'intermediaire', 'confirmation', 'remerciement'].includes(x.role)).reduce((t, x) => t + (Number(x.duree) || 6), 0);
+          const mmss = x => Math.floor(x / 60) + ' min ' + String(Math.round(x % 60)).padStart(2, '0') + ' s';
+          const calc = () => { const d = Number(m.debut) || 0, f = Number(m.fin) || 0, z = $('#mu-calc', box); if (!z) return;
+            z.innerHTML = 'Film : <b>' + mmss(dureeFilm) + '</b>' + (f > d ? ' · morceau gardé : ' + mmss(f - d) + (Math.abs((f - d) - dureeFilm) < 1 ? ' ✓ il finit avec le film' : (f - d) < dureeFilm ? ' — <b>il s\'arrête ' + Math.round(dureeFilm - (f - d)) + ' s avant la fin du film</b> (« Jusqu\'à la fin du film » pour caler)' : ' — plus long que le film, coupé en fondu à la fin') : ''); };
+          calc(); const calcSuite = setInterval(() => { if (!document.body.contains(box)) return clearInterval(calcSuite); calc(); }, 700);
+          $('#mu-fin-film', box).onclick = () => { m.fin = Math.round(((Number(m.debut) || 0) + dureeFilm) * 2) / 2; $('#mu-fin', box).value = m.fin; fin(); calc(); toast('La chanson finit avec le film (' + mmss(dureeFilm) + ')'); };
           const finOk = () => { const d = Number(m.debut) || 0; if (m.fin && m.fin <= d) { m.fin = 0; $('#mu-fin', box).value = ''; toast('La fin doit être après le début'); } };
           $('#mu-fin', box).onchange = e => { m.fin = Math.max(0, Number(e.target.value) || 0); finOk(); fin(); if (m.fin) toast('Morceau gardé : de ' + (Number(m.debut) || 0) + ' s à ' + m.fin + ' s (il tourne en boucle)'); };
           $('#mu-ici-fin', box).onclick = () => { m.fin = Math.round(a.currentTime * 2) / 2; $('#mu-fin', box).value = m.fin; finOk(); fin(); if (m.fin) toast('La chanson sera coupée à ' + m.fin + ' s'); };
