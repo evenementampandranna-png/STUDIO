@@ -1951,13 +1951,13 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
       couperSon(); if (eng.lecture) { eng.pause(); enLecture(false); }
       v = new Moteur($('.vis-scene', ov), { mode: 'invitation', resolveur: resoudre, famille: eng.famille || FAMILLE_TEST });
       await v.setProjet(p); if (ferme) return;
-      if (p.musique && p.musique.src) { try { audio = new Audio(await resoudre(p.musique.src)); audio.volume = p.musique.volume != null ? p.musique.volume : 0.8; audio.currentTime = Number(p.musique.debut) || 0; audio.loop = true; audio.play().catch(() => {}); } catch (e) {} }
+      if (p.musique && p.musique.src) { try { audio = segmentMusique(new Audio(await resoudre(p.musique.src)), p.musique); audio.volume = p.musique.volume != null ? p.musique.volume : 0.8; audio.currentTime = Number(p.musique.debut) || 0; audio.loop = true; audio.play().catch(() => {}); } catch (e) {} }
       // ligne du temps : durées des plans du film (les plans fixes — confirmation, remerciement — comptent 6 s)
       const seq = v.plansInvitation(), dur = seq.map(i => Number(p.plans[i].duree) || 6), total = dur.reduce((a, b) => a + b, 0);
       const debutDe = k => dur.slice(0, k).reduce((a, b) => a + b, 0);
       const fmt = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
       const tempsGlobal = () => Math.min(total, debutDe(v.pos) + Math.min(v.t, dur[v.pos] || 0));
-      const aller = T => { T = Math.max(0, Math.min(total - 0.05, T)); let k = 0; while (k < seq.length - 1 && T >= debutDe(k + 1)) k++; v.chercher(k, T - debutDe(k)); if (audio) { try { audio.currentTime = (Number(p.musique.debut) || 0) + T; } catch (e) {} } maj(); };
+      const aller = T => { T = Math.max(0, Math.min(total - 0.05, T)); let k = 0; while (k < seq.length - 1 && T >= debutDe(k + 1)) k++; v.chercher(k, T - debutDe(k)); if (audio) { try { { const d = Number(p.musique.debut) || 0, f = Number(p.musique.fin) || 0; audio.currentTime = f > d ? d + (T % (f - d)) : d + T; } } catch (e) {} } maj(); };
       const barre = $('.vis-temps', ov), heure = $('.vis-heure', ov); barre.max = total;
       let glisse = false;
       const maj = () => { if (!glisse) barre.value = tempsGlobal(); heure.textContent = fmt(tempsGlobal()) + ' / ' + fmt(total); barre.style.setProperty('--pc', (tempsGlobal() / total * 100) + '%'); };
@@ -2023,7 +2023,7 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
     $('#jouer-tout').onclick = async () => {
       eng.mode = 'invitation'; enLecture(true); eng.jouer(eng.plansInvitation(), 0);
       couperSon();
-      if (p.musique && p.musique.src) { try { son = new Audio(await resoudre(p.musique.src)); son.volume = p.musique.volume != null ? p.musique.volume : 0.8; son.currentTime = Number(p.musique.debut) || 0; son.play(); } catch (e) {} }
+      if (p.musique && p.musique.src) { try { son = segmentMusique(new Audio(await resoudre(p.musique.src)), p.musique); son.volume = p.musique.volume != null ? p.musique.volume : 0.8; son.currentTime = Number(p.musique.debut) || 0; son.play(); } catch (e) {} }
     };
     $('#jouer-plan').addEventListener('click', couperSon);
     $('#stop').onclick = () => { couperSon(); enLecture(false); eng.pause(); eng.mode = 'edition'; E.enPause = false; majPause(); afficher(); };
@@ -4027,6 +4027,12 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     });
   }
 
+  // Chanson coupée : entre « début » et « fin » (secondes), le morceau choisi tourne en boucle
+  function segmentMusique(a, m) {
+    if (!a || !m) return a;
+    a.addEventListener('timeupdate', () => { const d = Number(m.debut) || 0, f = Number(m.fin) || 0; if (f > d && a.currentTime >= f) { a.currentTime = d; if (a.paused) a.play().catch(() => {}); } });
+    return a;
+  }
   /* ---------- Chanson de l'invitation ---------- */
   function modaleMusique(p, apres) {
     const fin = () => { enregistrer(p); if (apres) apres(); };
@@ -4041,6 +4047,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           c.innerHTML = `<b>${esc(m.nom || 'Chanson')}</b>
             <audio id="mu-a" controls preload="metadata" style="width:100%"></audio>
             <div class="deux"><label class="champ">Commencer à (secondes)<div class="ligne"><input type="number" id="mu-debut" min="0" step="0.5" value="${Number(m.debut) || 0}" style="width:110px"><button class="btn petit" id="mu-ici">Position actuelle</button></div></label>
+            <label class="champ">Couper à (secondes) <span class="muet">— vide = jusqu'au bout</span><div class="ligne"><input type="number" id="mu-fin" min="0" step="0.5" value="${Number(m.fin) || ''}" placeholder="—" style="width:110px"><button class="btn petit" id="mu-ici-fin">Position actuelle</button></div></label>
             <label class="champ">Volume<input type="range" id="mu-vol" min="0" max="1" step="0.05" value="${m.volume != null ? m.volume : 0.8}"></label></div>
             <p class="muet" style="margin:0">Astuce : écoutez, mettez en pause au bon moment (après l'introduction par exemple), puis « Position actuelle ».</p>
             <div class="ligne"><button class="btn petit" id="mu-test">▶ Écouter depuis le début choisi</button><label class="btn petit">Changer de chanson<input type="file" id="mu-f" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.wma,.aif,.aiff,.aifc,.caf,.amr,.3gp,.3ga,.webm,.weba,.mka,.mp2,.mpga,.ac3,.mp4,.m4v,.mov,.mkv,.avi" hidden></label><button class="btn petit danger" id="mu-suppr">Retirer</button><button class="btn plein" id="mu-ok">Terminé</button></div>`;
@@ -4049,6 +4056,10 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           $('#mu-debut', box).onchange = e => { m.debut = Math.max(0, Number(e.target.value) || 0); fin(); };
           $('#mu-ici', box).onclick = () => { m.debut = Math.round(a.currentTime * 2) / 2; $('#mu-debut', box).value = m.debut; fin(); toast('La chanson commencera à ' + m.debut + ' s'); };
           $('#mu-vol', box).oninput = e => { m.volume = Number(e.target.value); a.volume = m.volume; fin(); };
+          segmentMusique(a, m);
+          const finOk = () => { const d = Number(m.debut) || 0; if (m.fin && m.fin <= d) { m.fin = 0; $('#mu-fin', box).value = ''; toast('La fin doit être après le début'); } };
+          $('#mu-fin', box).onchange = e => { m.fin = Math.max(0, Number(e.target.value) || 0); finOk(); fin(); if (m.fin) toast('Morceau gardé : de ' + (Number(m.debut) || 0) + ' s à ' + m.fin + ' s (il tourne en boucle)'); };
+          $('#mu-ici-fin', box).onclick = () => { m.fin = Math.round(a.currentTime * 2) / 2; $('#mu-fin', box).value = m.fin; finOk(); fin(); if (m.fin) toast('La chanson sera coupée à ' + m.fin + ' s'); };
           $('#mu-test', box).onclick = () => { a.currentTime = Number(m.debut) || 0; a.play(); };
           $('#mu-suppr', box).onclick = () => { a.pause(); p.musique = null; fin(); rendre(); };
           $('#mu-ok', box).onclick = () => { a.pause(); fermer(); };
@@ -4889,7 +4900,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       suivi('Préparation…');
       await eng.setProjet(Fabrique.confirmationPourTous(pr));
       const mus = pr.musique ? await resoudre(pr.musique.src) : null;
-      const r = await eng.exporterFilm({ musique: mus, debut: pr.musique ? Number(pr.musique.debut) || 0 : 0, volume: pr.musique ? pr.musique.volume : 0.8, etape: x => suivi(x), progres: v => suivi('Fabrication ' + Math.round(v * 100) + ' %') });
+      const r = await eng.exporterFilm({ musique: mus, debut: pr.musique ? Number(pr.musique.debut) || 0 : 0, fin: pr.musique ? Number(pr.musique.fin) || 0 : 0, volume: pr.musique ? pr.musique.volume : 0.8, etape: x => suivi(x), progres: v => suivi('Fabrication ' + Math.round(v * 100) + ' %') });
       if (!r || !r.blob || r.blob.size < 10000) throw new Error('film vide');
       suivi('Envoi (' + (r.blob.size / 1e6).toFixed(1) + ' Mo)…');
       const chemin = reglages.equipe.cle + '/' + f.id + '.' + (r.extension || 'mp4');
@@ -5213,7 +5224,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       ft.disabled = true; $('#film').disabled = true; $('#film-etat').textContent = 'Enregistrement en direct (laissez cet onglet ouvert)…';
       try {
         const mus = p.musique ? await resoudre(p.musique.src) : null;
-        const r = await eng.exporterFilm({ transparent: true, musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, progres: v => { $('#barre').style.width = Math.round(v * 100) + '%'; $('#film-etat').textContent = 'Vidéo sans fond… ' + Math.round(v * 100) + ' %'; } });
+        const r = await eng.exporterFilm({ transparent: true, musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, progres: v => { $('#barre').style.width = Math.round(v * 100) + '%'; $('#film-etat').textContent = 'Vidéo sans fond… ' + Math.round(v * 100) + ' %'; } });
         telecharger(`${p.slug}-sans-fond.webm`, r.blob);
         $('#film-etat').textContent = `Vidéo sans fond prête (${Math.round(r.duree)} s, ${(r.blob.size / 1e6).toFixed(1)} Mo, WebM transparent)`;
       } catch (e) { console.error(e); $('#film-etat').textContent = 'Erreur : ' + e.message; }
@@ -5226,7 +5237,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       const b = $('#film'); b.disabled = true; $('#film-etat').textContent = 'Fabrication du film…'; const t0 = Date.now();
       try {
         const mus = p.musique ? await resoudre(p.musique.src) : null;
-        const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: t => { $('#film-etat').textContent = t; }, progres: v => { $('#barre').style.width = Math.round(v * 100) + '%'; $('#film-etat').textContent = 'Fabrication du film… ' + Math.round(v * 100) + ' %'; } });
+        const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: t => { $('#film-etat').textContent = t; }, progres: v => { $('#barre').style.width = Math.round(v * 100) + '%'; $('#film-etat').textContent = 'Fabrication du film… ' + Math.round(v * 100) + ' %'; } });
         const nomFichier = `${p.slug}-film.${r.extension}`;
         telecharger(nomFichier, r.blob);
         const sec = (Date.now() - t0) / 1000;
@@ -5567,7 +5578,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     const b1 = $('#lv-demo'); if (b1) b1.onclick = async () => { b1.disabled = true; try { await publierProjet(p, { demo: true }, etat); p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p); statut('demo_envoyee'); etat('Démo publiée (visible dans quelques minutes) : ' + lienDemo(p)); ongletPublier(p); toast('Démo publiée'); } catch (err) { etat('Échec : ' + err.message); b1.disabled = false; } };
     const bf = $('#lv-film-demo'); if (bf) bf.onclick = async () => {
       bf.disabled = true; etat('Film démo…');
-      try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }
+      try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }
       catch (err) { etat('Erreur : ' + err.message); } eng.filigrane = null; bf.disabled = false;
     };
     const ch = $('#lv-cp-hote-demo'); if (ch) ch.onclick = () => { copier(lienHoteDemo(p)); toast('Lien de l\'espace organisateur (test) copié'); };

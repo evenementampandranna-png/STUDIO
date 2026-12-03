@@ -1146,8 +1146,8 @@
         try {
           const ctxA = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
           const buf = await ctxA.decodeAudioData(await (await fetch(opts.musique)).arrayBuffer()); ctxA.close();
-          const n = Math.round(total * SR), deb = Math.round((opts.debut || 0) * SR), vol = opts.volume != null ? opts.volume : 0.9, fondu = Math.min(n, 2.5 * SR);
-          const canaux = [0, 1].map(k => { const src = buf.getChannelData(Math.min(k, buf.numberOfChannels - 1)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const j = (deb + i) % src.length; o[i] = src[j] * vol * (i > n - fondu ? (n - i) / fondu : 1); } return o; });
+          const n = Math.round(total * SR), deb = Math.round((opts.debut || 0) * SR), finS = Math.round((opts.fin || 0) * SR), vol = opts.volume != null ? opts.volume : 0.9, fondu = Math.min(n, 2.5 * SR);
+          const canaux = [0, 1].map(k => { const src = buf.getChannelData(Math.min(k, buf.numberOfChannels - 1)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const j = finS > deb ? deb + (i % Math.max(1, Math.min(finS, src.length) - deb)) : (deb + i) % src.length; o[i] = src[j] * vol * (i > n - fondu ? (n - i) / fondu : 1); } return o; });
           for (const c of ['mp4a.40.2', 'opus']) { if ((await AudioEncoder.isConfigSupported({ codec: c, sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported) { audio = { codec: c, canaux, n }; break; } }
         } catch (e) { console.warn('audio du film', e); }
       }
@@ -1253,6 +1253,7 @@
         try {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           musique = new Audio(); musique.crossOrigin = 'anonymous'; musique.src = opts.musique;
+          if (opts.fin > (opts.debut || 0)) musique.addEventListener('timeupdate', () => { if (musique.currentTime >= opts.fin) musique.currentTime = opts.debut || 0; });
           const srcN = audioCtx.createMediaElementSource(musique);
           const dest = audioCtx.createMediaStreamDestination();
           const gain = audioCtx.createGain(); gain.gain.value = opts.volume != null ? opts.volume : 0.9;
