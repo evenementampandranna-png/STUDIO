@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612030958"></script>
-<script src="../moteur/moteur.js?v=202612030958"></script>
-<script src="../moteur/fabrique.js?v=202612030958"></script>
-<script src="../moteur/base.js?v=202612030958"></script>
+<script src="../config.js?v=202612031006"></script>
+<script src="../moteur/moteur.js?v=202612031006"></script>
+<script src="../moteur/fabrique.js?v=202612031006"></script>
+<script src="../moteur/base.js?v=202612031006"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -258,17 +258,19 @@
     $('#son').style.display = 'block';
     $('#son').onclick = () => { if (musique.paused) { musique.play(); $('#son').textContent = '♪'; } else { musique.pause(); $('#son').textContent = '×'; } };
   }
-  // La musique s'arrête (en fondu) quand le film est fini, comme dans le film enregistré ; elle reprend si l'on revoit le film
+  // La musique s'arrête (en fondu) à la fin du remerciement, comme dans le film enregistré ; elle reprend si l'on revoit le film
   if (musique) {
     const volM = musique.volume, debutM = Number(projet.musique.debut) || 0; let finie = false, fondu = null;
-    const finDuFilm = p => p && (p.role === 'confirmation' || p.role === 'remerciement');
+    // la musique continue pendant la confirmation et le remerciement ; elle s'arrête quand le remerciement est terminé
+    const finDuFilm = p => p && p.role === 'remerciement' && !moteur.lecture;
+    const horsFilm = p => p && (p.role === 'confirmation' || p.role === 'remerciement');
     setInterval(() => {
       if ($('#ecran-ouvrir').style.display !== 'none') return;
       const p = moteur.planCourant();
-      if (finDuFilm(p) && !finie) {
+      if (finDuFilm(p) && !finie && $('#pause').textContent !== '▶') {
         finie = true; musique._finie = true; clearInterval(fondu);
         fondu = setInterval(() => { musique.volume = Math.max(0, musique.volume - volM / 20); if (musique.volume <= 0.001) { clearInterval(fondu); musique.pause(); musique.volume = volM; } }, 100);
-      } else if (p && !finDuFilm(p) && finie) {
+      } else if (p && !horsFilm(p) && finie) {
         finie = false; musique._finie = false; clearInterval(fondu); musique.volume = volM; musique.currentTime = debutM;
         if ($('#son').textContent !== '×' && $('#pause').textContent !== '▶') musique.play().catch(() => {});
       }
