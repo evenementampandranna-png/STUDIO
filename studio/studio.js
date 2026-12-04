@@ -4036,9 +4036,34 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     a.addEventListener('timeupdate', () => { const d = Number(m.debut) || 0, f = Number(m.fin) || 0; if (f > d && a.currentTime >= f) { a.currentTime = d; if (a._apresFilm && a._apresFilm()) a.pause(); else if (a.paused) a.play().catch(() => {}); } });
     return a;
   }
+  // Réglages de la chanson → liens déjà publiés (démo et version finale) : sans cela, le lien du client garde l'ancienne
+  // chanson / l'ancien découpage jusqu'à la prochaine publication (cause du décalage studio ↔ lien). Mise à jour automatique.
+  const minuteurMusique = {};
+  function majMusiquePubliee(p) {
+    clearTimeout(minuteurMusique[p.id]);
+    minuteurMusique[p.id] = setTimeout(async () => {
+      const cibles = [];
+      if (p.publie && !p.retire) cibles.push(p.slug);
+      if (p.livraison && p.livraison.demo && Date.now() - Date.parse(p.livraison.demo) < 2 * 864e5) cibles.push(p.slug + '-demo');
+      if (!cibles.length) return;
+      try {
+        if (p.musique && /^idb:/.test(p.musique.src)) { const b = await IDB.lire(p.musique.src); if (b) await GitHub.envoyer('medias/' + p.musique.src.slice(4), b, 'Média ' + p.musique.src.slice(4)); }
+        const m = publication(p).musique || null;
+        for (const slug of cibles) {
+          let j; try { j = JSON.parse(await GitHub.lireTexte('projets/' + slug + '.json')); } catch (e) { continue; }
+          if (JSON.stringify(j.musique || null) === JSON.stringify(m)) continue;
+          j.musique = m;
+          await GitHub.envoyer('projets/' + slug + '.json', JSON.stringify(j, null, 1), 'Musique ' + (p.fiche.titre || slug));
+          await GitHub.envoyer('projets/' + slug + '.js', enJS(slug, j), 'Musique ' + (p.fiche.titre || slug) + ' (js)');
+        }
+        toast('♪ Musique mise à jour sur le lien du client (visible dans quelques minutes)');
+      } catch (e) { toast('La musique du lien publié n\'a pas pu être mise à jour : republiez (' + e.message + ')', 8000); }
+    }, 2500);
+  }
   /* ---------- Chanson de l'invitation ---------- */
   function modaleMusique(p, apres) {
-    const fin = () => { enregistrer(p); if (apres) apres(); };
+    const fin = () => { enregistrer(p); majMusiquePubliee(p); if (apres) apres(); };
+    majMusiquePubliee(p);   // à l'ouverture : le lien du client reprend tout de suite les réglages actuels du studio
     modale(`<h2>♪ Chanson de l'invitation</h2>
       <p class="muet">Elle démarre quand l'invité ouvre l'invitation, tourne en boucle, et l'invité peut la couper (bouton ♪). Elle est aussi dans le film exporté. Utilisez une chanson dont vous avez les droits.</p>
       <div class="pile" id="mu-corps"></div>`, (box, fermer) => {
@@ -5194,7 +5219,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       try {
         const f = await preparerChanson(brut, t => toast(t));
         const id = 'idb:' + uid() + '.' + (f.name.split('.').pop() || 'mp3').toLowerCase();
-        await IDB.mettre(id, f); p.musique = { src: id, nom: brut.name, volume: 0.8, debut: 0 }; enregistrer(p); ongletPublier(p);
+        await IDB.mettre(id, f); p.musique = { src: id, nom: brut.name, volume: 0.8, debut: 0 }; enregistrer(p); majMusiquePubliee(p); ongletPublier(p);
         toast('🎵 Vérification des droits de la musique…');
         const d = await verifierDroits(brut, f, brut.name);
         if (p.musique && p.musique.src === id) { p.musique.droits = d; enregistrer(p); ongletPublier(p); if (droitsAlerte(d)) alert('⚠ Droits d\'auteur : ' + ([d.artiste, d.titre].filter(Boolean).join(' — ') || 'chanson du commerce') + '.\n\nCette musique est probablement protégée : Facebook, Instagram, TikTok et YouTube peuvent couper le son ou bloquer le film, et le site ne peut pas la diffuser sans autorisation.\n\nPrenez une musique libre de droits, ou cochez « Nous avons l\'autorisation » si c\'est le cas.'); }
@@ -5207,7 +5232,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
       catch (e) { toast(e.message); mv.disabled = false; mv.textContent = '🎵 Vérifier les droits'; }
     };
     const mc = $('#musique-couper'); if (mc) mc.onclick = () => modaleMusique(p, () => ongletPublier(p));
-    const ms = $('#musique-suppr'); if (ms) ms.onclick = () => { p.musique = null; enregistrer(p); ongletPublier(p); };
+    const ms = $('#musique-suppr'); if (ms) ms.onclick = () => { p.musique = null; enregistrer(p); majMusiquePubliee(p); ongletPublier(p); };
     const vol = $('#volume'); if (vol) vol.oninput = e => { p.musique.volume = Number(e.target.value); enregistrer(p); };
     const eng = new Moteur($('#scene-film'), { mode: 'rendu', resolveur: resoudre });
     moteurCourant = eng;
