@@ -3133,9 +3133,12 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
         if (estVideo ? (t === 'video' || t === 'defaut') : t === 'image') items.push({ src, nom: nomMedia(src) || ((ROLES[q.role] || 'Plan') + (texte ? ' · ' + texte.replace(/\s+/g, ' ').slice(0, 24) : ' ' + (k + 1))), evt: x.id, description: (x.fiche && x.fiche.titre) || '' });
       }));
       let mode = Stock.lire('studio.choixfond.mode', 'evenement'), q = '', portee = 'plan';
+      const NOUVEAUX = '🆕 Derniers importés';
       const groupes = liste => {
         const g = new Map(), mettre = (k, m) => { if (!g.has(k)) g.set(k, []); if (!g.get(k).includes(m)) g.get(k).push(m); };
-        if (mode === 'tout') { liste.forEach(m => mettre('Tous les ' + (estVideo ? 'fonds' : 'photos') + ' (' + liste.length + ')', m)); return g; }
+        if (mode === 'tout') { recents(liste).forEach(m => mettre('Tous les ' + (estVideo ? 'fonds' : 'photos') + ' (' + liste.length + ')', m)); return g; }
+        // les derniers importés, tout en haut (du plus récent au plus ancien) pour les retrouver tout de suite
+        recents(liste.filter(m => !m.base && recence(m) > 1e12)).slice(0, 8).forEach(m => mettre(NOUVEAUX, m));
         if (mode === 'evenement') {
           liste.forEach(m => { const u = usages[m.src]; if ((u && u.evts.has(p.id)) || m.evt === p.id) mettre('★ Cet événement — ' + titreEvt(p.id), m); });
           liste.forEach(m => { const u = usages[m.src]; const evts = new Set([...(u ? u.evts : []), ...(m.evt ? [m.evt] : [])]); evts.delete(p.id); evts.forEach(id => mettre(titreEvt(id), m)); });
@@ -3143,7 +3146,8 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
         } else {
           liste.forEach(m => { const u = usages[m.src]; const roles = new Set([...(u ? u.roles : [])].map(r => r === 'intermediaire' ? 'programme' : r)); if (m.usage) roles.add(m.usage); if (!roles.size) roles.add(''); roles.forEach(r => mettre(r ? (NOMS_USAGE[r] || r) : 'Pour tous les plans', m)); });
           const ordre = ['Ouverture', 'Plan titre', 'Plans intermédiaires', 'Confirmation', 'Remerciement', 'Pour tous les plans'];
-          return new Map([...g.entries()].sort((a, b) => (ordre.indexOf(a[0]) + 99) % 99 - (ordre.indexOf(b[0]) + 99) % 99));
+          const rang = k => k === NOUVEAUX ? -1 : (ordre.indexOf(k) + 99) % 99;
+          return new Map([...g.entries()].sort((a, b) => rang(a[0]) - rang(b[0])));
         }
         return g;
       };
