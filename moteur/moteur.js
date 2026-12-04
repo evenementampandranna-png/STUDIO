@@ -565,7 +565,7 @@
     }
 
     _boucle(now) {
-      const dt = Math.min(0.1, (now - this._dernier) / 1000);
+      const dt = Math.min(0.35, (now - this._dernier) / 1000);   // l'animation suit l'horloge même si l'appareil est lent (la musique reste calée)
       this._dernier = now;
       if (this.projet) {
         const p = this.planCourant();
@@ -1364,16 +1364,20 @@
       // le film est figé (vidéo qui charge, onglet caché…) : la chanson attend aussi
       if (joue && moteur.t === dernierT) { if (!figeDepuis) figeDepuis = performance.now(); } else figeDepuis = 0;
       dernierT = moteur.t;
-      const fige = figeDepuis && performance.now() - figeDepuis > 350;
+      const fige = figeDepuis && performance.now() - figeDepuis > 1500;   // seulement un vrai arrêt (onglet caché…), pas un ralentissement
       if (!joue || (fige && !attente)) { if (!audio.paused) audio.pause(); return; }
       if (attente && moteur.t > n) {
+        if (audio.playbackRate !== 1) audio.playbackRate = 1;
         // l'invité lit la confirmation : la chanson continue librement ; au bout de la part prévue, elle repart du début du morceau
         if (audio.currentTime >= Math.min(f, d + T0 + n) - 0.05) audio.currentTime = d;
         if (audio.paused) audio.play().catch(() => {});
         return;
       }
       if (cible >= f - 0.05) { if (!audio.paused) audio.pause(); return; }   // chanson plus courte que le film : elle se tait
-      if (Math.abs(audio.currentTime - cible) > 0.45) { try { audio.currentTime = cible; } catch (e) {} }
+      // rattrapage en douceur : la chanson accélère ou ralentit à peine (sans coupure) ; on ne saute que pour un grand écart (changement de plan à la main)
+      const ecart = audio.currentTime - cible;
+      if (Math.abs(ecart) > 4) { try { audio.currentTime = cible; } catch (e) {} audio.playbackRate = 1; }
+      else { const r = Math.abs(ecart) < 0.15 ? 1 : Math.max(0.94, Math.min(1.06, 1 - ecart * 0.12)); if (Math.abs(audio.playbackRate - r) > 0.005) { try { audio.preservesPitch = true; audio.playbackRate = r; } catch (e) {} } }
       if (audio.paused) audio.play().catch(() => {});
     }, 200);
     return ctl;
