@@ -1343,7 +1343,7 @@
     o = o || {};
     const ctl = { coupe: false, arretee: false, fondu: null, stop() { clearInterval(tic); clearInterval(ctl.fondu); } };
     const volume = () => (m && m.volume != null ? Number(m.volume) : 0.8);
-    let dernierT = -1, figeDepuis = 0;
+    let dernierT = -1, figeDepuis = 0, dernierPos = -1, dernierTp = 0, cale = false;
     const tic = setInterval(() => {
       if (o.inactif && o.inactif()) return;
       const seq = moteur.seq || [], pl = (moteur.projet && moteur.projet.plans) || [], p = moteur.planCourant && moteur.planCourant();
@@ -1375,10 +1375,20 @@
         return;
       }
       if (cible >= f - 0.05) { if (!audio.paused) audio.pause(); return; }   // chanson plus courte que le film : elle se tait
-      // rattrapage en douceur : la chanson accélère ou ralentit à peine (sans coupure) ; on ne saute que pour un grand écart (changement de plan à la main)
       const ecart = audio.currentTime - cible;
-      if (Math.abs(ecart) > 4) { try { audio.currentTime = cible; } catch (e) {} audio.playbackRate = 1; }
-      else { const r = Math.abs(ecart) < 0.15 ? 1 : Math.max(0.94, Math.min(1.06, 1 - ecart * 0.12)); if (Math.abs(audio.playbackRate - r) > 0.005) { try { audio.preservesPitch = true; audio.playbackRate = r; } catch (e) {} } }
+      if (moteur.enFilm) {
+        // film enregistré : rattrapage en douceur pour finir pile avec le film
+        if (Math.abs(ecart) > 4) { try { audio.currentTime = cible; } catch (e) {} audio.playbackRate = 1; }
+        else { const r = Math.abs(ecart) < 0.15 ? 1 : Math.max(0.94, Math.min(1.06, 1 - ecart * 0.12)); if (Math.abs(audio.playbackRate - r) > 0.005) { try { audio.preservesPitch = true; audio.playbackRate = r; } catch (e) {} } }
+      } else {
+        // invitation : la chanson joue d'un seul tenant, sans saut ni changement de vitesse ;
+        // on la recale seulement au départ et quand l'invité saute dans le film (Passer, Revoir le film…)
+        const saut = !cale || (moteur.pos !== dernierPos && moteur.pos !== dernierPos + 1) || (moteur.pos === dernierPos && moteur.t < dernierTp - 0.6);
+        if (saut && Math.abs(ecart) > 0.6) { try { audio.currentTime = cible; } catch (e) {} }
+        if (audio.playbackRate !== 1) audio.playbackRate = 1;
+        cale = true;
+      }
+      dernierPos = moteur.pos; dernierTp = moteur.t;
       if (audio.paused) audio.play().catch(() => {});
     }, 200);
     return ctl;
