@@ -4056,7 +4056,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           await GitHub.envoyer('projets/' + slug + '.json', JSON.stringify(j, null, 1), 'Musique ' + (p.fiche.titre || slug));
           await GitHub.envoyer('projets/' + slug + '.js', enJS(slug, j), 'Musique ' + (p.fiche.titre || slug) + ' (js)');
         }
-        toast('♪ Musique mise à jour sur le lien du client (visible dans quelques minutes)');
+        toast('♪ Musique mise à jour sur le lien du client');
       } catch (e) { toast('La musique du lien publié n\'a pas pu être mise à jour : republiez (' + e.message + ')', 8000); }
     }, 2500);
   }
@@ -5175,7 +5175,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         </div>
         ${!pret && Equipe.actif() ? '<div class="carte pile" id="carte-demande"></div>' : ''}
         <div class="carte pile"><h3>Publier en ligne</h3>
-          ${pret ? `<p class="muet">Dépôt : <b>${esc(g.owner)}/${esc(g.repo)}</b>. La publication envoie l'invitation${fichiersIdb.length ? ` et ${fichiersIdb.length} fichier(s) importé(s)` : ''} sur GitHub Pages (1 à 10 minutes avant d'être visible).</p>
+          ${pret ? `<p class="muet">Dépôt : <b>${esc(g.owner)}/${esc(g.repo)}</b>. La publication envoie l'invitation${fichiersIdb.length ? ` et ${fichiersIdb.length} fichier(s) importé(s)` : ''} sur GitHub Pages (les liens marchent tout de suite).</p>
             <div class="carte pile" style="padding:10px;background:#fbf7f1;margin:0">
               <label class="cases"><input type="checkbox" id="demo" ${p.vitrine ? 'checked' : ''}> <b>Montrer aussi sur la vitrine du site</b> (page d'accueil, pour les visiteurs)</label>
               <div class="pile" id="demo-opts" style="gap:4px;margin-left:24px;${p.vitrine ? '' : 'display:none'}">
@@ -5205,7 +5205,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p);
         const l = lienDemo(p); copier(l);
         const h = lienHoteDemo(p);
-        z.innerHTML = `✓ Lien copié (marqué « DÉMO », valable 2 jours, prêt dans 3–5 minutes) : <a href="${esc(l)}" target="_blank">${esc(l)}</a>${h ? `<br>Espace organisateur (test) : <a href="${esc(h)}" target="_blank">ouvrir</a>` : ''} · <a href="https://wa.me/?text=${encodeURIComponent('Voici le lien test de l\'invitation « ' + (p.fiche.titre || '') + ' » (valable 2 jours) : ' + l + (h ? '\nVotre espace organisateur (test) : ' + h : ''))}" target="_blank">Envoyer sur WhatsApp</a>`;
+        z.innerHTML = `✓ Lien copié (marqué « DÉMO », valable 2 jours, utilisable tout de suite) : <a href="${esc(l)}" target="_blank">${esc(l)}</a>${h ? `<br>Espace organisateur (test) : <a href="${esc(h)}" target="_blank">ouvrir</a>` : ''} · <a href="https://wa.me/?text=${encodeURIComponent('Voici le lien test de l\'invitation « ' + (p.fiche.titre || '') + ' » (valable 2 jours) : ' + l + (h ? '\nVotre espace organisateur (test) : ' + h : ''))}" target="_blank">Envoyer sur WhatsApp</a>`;
       } catch (e) { z.textContent = 'Échec : ' + e.message; }
       apP.disabled = false;
     };
@@ -5352,7 +5352,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         if (p.vitrine) p.vitrine_publiee = true;
         p.publie = new Date().toISOString(); delete p.retire; enregistrer(p);
         ongletPublier(p);
-        $('#pub-etat').innerHTML = `<div class="ok-boite">Publié. Visible dans quelques minutes : <a target="_blank" href="${esc(lienGeneral(p))}">${esc(lienGeneral(p))}</a>${p.cle_hote && reglages.supabase ? '<br>Le lien organisateur est prêt (carte Liens).' : ''}</div>`;
+        $('#pub-etat').innerHTML = `<div class="ok-boite">Publié : liens utilisables tout de suite : <a target="_blank" href="${esc(lienGeneral(p))}">${esc(lienGeneral(p))}</a>${p.cle_hote && reglages.supabase ? '<br>Le lien organisateur est prêt (carte Liens).' : ''}</div>`;
         return;
       } catch (e) { console.error(e); etat.innerHTML = `<div class="erreur-boite">Échec : ${esc(e.message)}</div>`; }
       pb.disabled = false;
@@ -5613,7 +5613,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     ['#lv-nom', '#lv-tel'].forEach(id => { const e = $(id); if (e) e.onchange = client; });
     const statut = s => { if (p.commande && Equipe.admin()) Equipe.rpc('commande_maj', { p_numero: p.commande, p_champs: Object.assign({ statut: s, projet: p.id }, p.licence ? { licence: p.licence.code } : {}) }).catch(() => {}); };
     const wa = (msg) => { const cl = client(); if (!cl.telephone) return toast('Indiquez le WhatsApp du client'); window.open('https://wa.me/' + telWa(cl.telephone) + '?text=' + encodeURIComponent(msg), '_blank'); };
-    const b1 = $('#lv-demo'); if (b1) b1.onclick = async () => { b1.disabled = true; try { await publierProjet(p, { demo: true }, etat); p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p); statut('demo_envoyee'); etat('Démo publiée (visible dans quelques minutes) : ' + lienDemo(p)); ongletPublier(p); toast('Démo publiée'); } catch (err) { etat('Échec : ' + err.message); b1.disabled = false; } };
+    const b1 = $('#lv-demo'); if (b1) b1.onclick = async () => { b1.disabled = true; try { await publierProjet(p, { demo: true }, etat); p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p); statut('demo_envoyee'); etat('Démo publiée, utilisable tout de suite : ' + lienDemo(p)); ongletPublier(p); toast('Démo publiée'); } catch (err) { etat('Échec : ' + err.message); b1.disabled = false; } };
     const bf = $('#lv-film-demo'); if (bf) bf.onclick = async () => {
       bf.disabled = true; etat('Film démo…');
       try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }

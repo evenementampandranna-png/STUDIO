@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612040946"></script>
-<script src="../moteur/moteur.js?v=202612040946"></script>
-<script src="../moteur/fabrique.js?v=202612040946"></script>
-<script src="../moteur/base.js?v=202612040946"></script>
+<script src="../config.js?v=202612041013"></script>
+<script src="../moteur/moteur.js?v=202612041013"></script>
+<script src="../moteur/fabrique.js?v=202612041013"></script>
+<script src="../moteur/base.js?v=202612041013"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -63,21 +63,39 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const montrerErreur = t => { const e = $('#erreur'); e.textContent = t; e.style.display = 'flex'; $('#ecran-ouvrir').style.display = 'none'; };
 
+  /* ---- Lecture directe du dépôt GitHub (version la plus récente, sans attendre le site) ---- */
+  async function lireDepotFrais(slug) {
+    if (!/\.github\.io$/.test(location.hostname) || !slug) return null;
+    const own = location.hostname.split('.')[0], rep = location.pathname.split('/')[1] || '', api = `https://api.github.com/repos/${own}/${rep}`;
+    const delai = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(() => ok(null), ms))]);
+    try { const r = await delai(fetch(`${api}/contents/projets/${encodeURIComponent(slug)}.json?ref=main&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }), 4000); if (r && r.ok) return { projet: await r.json(), own, rep, api }; } catch (e) {}
+    try { const r = await delai(fetch(`https://raw.githubusercontent.com/${own}/${rep}/main/projets/${encodeURIComponent(slug)}.json?v=${Date.now()}`, { cache: 'no-store' }), 4000); if (r && r.ok) return { projet: await r.json(), own, rep, api }; } catch (e) {}
+    return null;
+  }
   /* ---- Charger le projet ---- */
   let projet = null;
   try {
     if (apercu) {
       projet = JSON.parse(localStorage.getItem('studio.apercu') || 'null');
     } else if (slug) {
-      try { const r = await fetch('../projets/' + encodeURIComponent(slug) + '.json?v=' + Date.now()); if (r.ok) projet = await r.json(); } catch (e) { /* ouvert depuis un dossier : on essaie le fichier .js */ }
-      if (!projet) {
-        await new Promise(ok => { const sc = document.createElement('script'); sc.src = '../projets/' + encodeURIComponent(slug) + '.js?v=' + Date.now(); sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
-        projet = window.PROJETS && window.PROJETS[slug] ? JSON.parse(JSON.stringify(window.PROJETS[slug])) : null;
-      }
-      // tout juste publiée : le site n'est pas encore à jour, on lit directement le dépôt GitHub (ouverture immédiate)
-      if (!projet && /\.github\.io$/.test(location.hostname)) {
-        const own = location.hostname.split('.')[0], rep = location.pathname.split('/')[1] || '';
-        try { const r = await fetch(`https://raw.githubusercontent.com/${own}/${rep}/main/projets/${encodeURIComponent(slug)}.json?v=${Date.now()}`, { cache: 'no-store' }); if (r.ok) { projet = await r.json(); window.DEPOT_DIRECT = `https://cdn.jsdelivr.net/gh/${own}/${rep}@main/`; } } catch (e) {}
+      // Le site (GitHub Pages) met quelques minutes à montrer une invitation publiée ou modifiée : on lit EN MÊME TEMPS
+      // la version du dépôt (toujours à jour) ; c'est elle qui gagne si elle est différente → lien utilisable tout de suite
+      const lireSite = async () => {
+        let x = null;
+        try { const r = await fetch('../projets/' + encodeURIComponent(slug) + '.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) x = await r.json(); } catch (e) { /* ouvert depuis un dossier : on essaie le fichier .js */ }
+        if (!x) {
+          await new Promise(ok => { const sc = document.createElement('script'); sc.src = '../projets/' + encodeURIComponent(slug) + '.js?v=' + Date.now(); sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+          x = window.PROJETS && window.PROJETS[slug] ? JSON.parse(JSON.stringify(window.PROJETS[slug])) : null;
+        }
+        return x;
+      };
+      const [site, depot] = await Promise.all([lireSite(), lireDepotFrais(slug)]);
+      projet = depot ? depot.projet : site;
+      if (depot && (!site || JSON.stringify(site) !== JSON.stringify(depot.projet))) {
+        // médias pas encore sur le site : on les prend dans le dépôt, à la version exacte (CDN figé sur le dernier commit)
+        let ref = 'main';
+        try { const r = await Promise.race([fetch(depot.api + '/commits/main?t=' + Date.now(), { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' }), new Promise(ok => setTimeout(() => ok(null), 3000))]); if (r && r.ok) { const sha = (await r.text()).trim(); if (/^[0-9a-f]{40}$/.test(sha)) ref = sha; } } catch (e) {}
+        window.DEPOT_DIRECT = `https://cdn.jsdelivr.net/gh/${depot.own}/${depot.rep}@${ref}/`;
       }
     }
   } catch (e) { console.error(e); }
