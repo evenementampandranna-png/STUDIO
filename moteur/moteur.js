@@ -1366,11 +1366,12 @@
       dernierT = moteur.t;
       const fige = figeDepuis && performance.now() - figeDepuis > 1500;   // seulement un vrai arrêt (onglet caché…), pas un ralentissement
       if (!joue || (fige && !attente)) { if (!audio.paused) audio.pause(); return; }
-      if (attente && moteur.t > n) {
+      // après le film (confirmation, remerciement) dans l'invitation : la chanson continue tout naturellement,
+      // sans aucun saut ni retour au début, jusqu'à la fin du remerciement (fondu) ou la fin de la chanson
+      if (!moteur.enFilm && (p.role === 'confirmation' || p.role === 'remerciement')) {
         if (audio.playbackRate !== 1) audio.playbackRate = 1;
-        // l'invité lit la confirmation : la chanson continue librement ; au bout de la part prévue, elle repart du début du morceau
-        if (audio.currentTime >= Math.min(f, d + T0 + n) - 0.05) audio.currentTime = d;
-        if (audio.paused) audio.play().catch(() => {});
+        if (audio.currentTime >= f - 0.05) { if (!audio.paused) audio.pause(); return; }
+        if (audio.paused && audio.currentTime < f - 0.05) audio.play().catch(() => {});
         return;
       }
       if (cible >= f - 0.05) { if (!audio.paused) audio.pause(); return; }   // chanson plus courte que le film : elle se tait
