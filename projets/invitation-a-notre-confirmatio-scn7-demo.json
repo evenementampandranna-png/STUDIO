@@ -3,7 +3,7 @@
  "slug": "invitation-a-notre-confirmatio-scn7",
  "version": 1,
  "cree": "2026-12-01T11:33:24.313Z",
- "modifie": "2026-12-03T05:51:17.402Z",
+ "modifie": "2026-12-04T06:50:01.687Z",
  "fiche": {
   "titre": "INVITATION À NOTRE CONFIRMATION",
   "type": "confirmation",
@@ -123,7 +123,7 @@
   {
    "id": "qhzb2wmi",
    "role": "intermediaire",
-   "duree": 8,
+   "duree": 10,
    "fond": {
     "media": "medias/eq-mwrxdpcf7762ey.jpg",
     "boucle": true,
@@ -193,7 +193,7 @@
   {
    "id": "ph0vjtol",
    "role": "intermediaire",
-   "duree": 9,
+   "duree": 12,
    "fond": {
     "media": "medias/m8aekwav8.mp4",
     "boucle": true,
@@ -268,7 +268,7 @@
   {
    "id": "822bb6ny",
    "role": "intermediaire",
-   "duree": 10,
+   "duree": 12,
    "fond": {
     "media": "medias/m77o2p6cm.mp4",
     "boucle": true,
@@ -517,7 +517,7 @@
   {
    "id": "9vvss44d",
    "role": "remerciement",
-   "duree": 6,
+   "duree": 10,
    "fond": {
     "media": "medias/mi5satt9e.mp4",
     "boucle": true,
@@ -608,12 +608,12 @@
   }
  ],
  "livraison": {
-  "demo": "2026-12-02T13:56:22.185Z",
+  "demo": "2026-12-03T05:56:25.729Z",
   "paye": false
  },
  "liens": {},
  "publication": {
-  "date": "2026-12-03T05:56:19.918Z",
+  "date": "2026-12-04T06:52:30.617Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
@@ -624,7 +624,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-03T05:56:19.918Z",
+  "date": "2026-12-04T06:52:30.617Z",
   "studio": "Studio d'invitations"
  }
 }
