@@ -82,10 +82,11 @@
   "couleur2": "#9c6b3f"
  },
  "musique": {
-  "src": "medias/bjthnuyg.mp3",
+  "src": "medias/n04cjvn2.mp3",
   "nom": "WhatsApp Audio 2026-12-02 at 08.24.31.mpeg",
   "volume": 0.8,
-  "debut": 3
+  "debut": 3,
+  "fin": 83
  },
  "mise_en_page": true,
  "plans": [
