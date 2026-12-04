@@ -1926,7 +1926,8 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
     const enLecture = on => { $('#cadre').classList.toggle('en-lecture', on); };
     $('#jouer-plan').onclick = () => { eng.mode = 'invitation'; enLecture(true); eng.jouerPlan(E.i); };
     let son = null;
-    const couperSon = () => { if (son) { son.pause(); son = null; } };
+    let synchroSon = null;
+    const couperSon = () => { if (synchroSon) { synchroSon.stop(); synchroSon = null; } if (son) { son.pause(); son = null; } };
     nettoyeurs.push(couperSon);
     // Regarder le projet en plein écran (comme l'invité, avec la musique)
     $('#vis-plein').onclick = async () => {
@@ -1937,8 +1938,8 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
         + '<button class="vis-b gros" data-v="pause" title="Pause / lecture (espace)">⏸</button>'
         + '<button class="vis-b" data-v="avance" title="Avancer de 5 s (→)">⏩</button><button class="vis-b" data-v="plan+" title="Plan suivant (Maj + →)">⏭</button><span class="vis-heure">0:00 / 0:00</span></div></div>';
       document.body.appendChild(ov);
-      let v = null, audio = null, ferme = false;
-      const fermer = () => { if (ferme) return; ferme = true; try { v && v.detruire(); } catch (e) {} if (audio) { audio.pause(); audio = null; } ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.removeEventListener('keydown', clavier, true); };
+      let v = null, audio = null, ferme = false, synchroPE = null;
+      const fermer = () => { if (ferme) return; ferme = true; try { v && v.detruire(); } catch (e) {} if (synchroPE) synchroPE.stop(); if (audio) { audio.pause(); audio = null; } ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.removeEventListener('keydown', clavier, true); };
       const clavier = e => {
         if (e.key === 'Escape') { e.preventDefault(); fermer(); }
         if (e.key === ' ') { e.preventDefault(); $('[data-v="pause"]', ov).click(); }
@@ -1951,7 +1952,7 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
       couperSon(); if (eng.lecture) { eng.pause(); enLecture(false); }
       v = new Moteur($('.vis-scene', ov), { mode: 'invitation', resolveur: resoudre, famille: eng.famille || FAMILLE_TEST });
       await v.setProjet(p); if (ferme) return;
-      if (p.musique && p.musique.src) { try { audio = segmentMusique(new Audio(await resoudre(p.musique.src)), p.musique); audio.volume = p.musique.volume != null ? p.musique.volume : 0.8; audio.currentTime = Number(p.musique.debut) || 0; audio.loop = false; audio._apresFilm = () => { const c = v && v.planCourant(); return !!(c && (c.role === 'confirmation' || c.role === 'remerciement')); }; audio.play().catch(() => {}); } catch (e) {} }
+      if (p.musique && p.musique.src) { try { audio = new Audio(await resoudre(p.musique.src)); audio.volume = p.musique.volume != null ? p.musique.volume : 0.8; audio.currentTime = Number(p.musique.debut) || 0; synchroPE = Moteur.synchroMusique(v, audio, p.musique, { inactif: () => ferme }); } catch (e) {} }
       // ligne du temps : durées des plans du film (les plans fixes — confirmation, remerciement — comptent 6 s)
       const seq = v.plansInvitation(), dur = seq.map(i => Number(p.plans[i].duree) || 6), total = dur.reduce((a, b) => a + b, 0);
       const debutDe = k => dur.slice(0, k).reduce((a, b) => a + b, 0);
@@ -1968,12 +1969,6 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
         // plan qui attend l'invité (confirmation, durée 0) : en plein écran on continue tout seul après 6 s, jusqu'au remerciement
         const pc = v.planCourant();
         if (v.lecture && pc && !(Number(pc.duree) > 0) && v.t >= (dur[v.pos] || 6) && v.pos < seq.length - 1) v.allerA(v.pos + 1);
-        // musique : reprend au début seulement pendant le film ; s'arrête (fondu) quand le remerciement est fini, comme l'invitation en ligne
-        if (audio) {
-          const apres = pc && (pc.role === 'confirmation' || pc.role === 'remerciement');
-          if (audio.ended && !apres && v.lecture) { audio.currentTime = Number(p.musique.debut) || 0; audio.play().catch(() => {}); }
-          if (!v.lecture && v.pos === seq.length - 1 && !audio.paused && !audio._fondu) { audio._fondu = true; const vol0 = audio.volume; const fd = setInterval(() => { audio.volume = Math.max(0, audio.volume - vol0 / 10); if (audio.volume <= 0.001) { clearInterval(fd); audio.pause(); audio.volume = vol0; audio._fondu = false; } }, 100); }
-        }
         maj();
       }, 200);
       const lancer = () => { v.jouer(seq, 0); if (audio) { audio.currentTime = Number(p.musique.debut) || 0; audio.play().catch(() => {}); } const pb = $('[data-v="pause"]', ov); if (pb) pb.textContent = '⏸'; };
@@ -2029,7 +2024,7 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
     $('#jouer-tout').onclick = async () => {
       eng.mode = 'invitation'; enLecture(true); eng.jouer(eng.plansInvitation(), 0);
       couperSon();
-      if (p.musique && p.musique.src) { try { son = segmentMusique(new Audio(await resoudre(p.musique.src)), p.musique); son._apresFilm = () => { const c = eng.planCourant && eng.planCourant(); return !!(c && (c.role === 'confirmation' || c.role === 'remerciement')); }; son.volume = p.musique.volume != null ? p.musique.volume : 0.8; son.currentTime = Number(p.musique.debut) || 0; son.play(); } catch (e) {} }
+      if (p.musique && p.musique.src) { try { son = new Audio(await resoudre(p.musique.src)); son.volume = p.musique.volume != null ? p.musique.volume : 0.8; son.currentTime = Number(p.musique.debut) || 0; son.play(); synchroSon = Moteur.synchroMusique(eng, son, p.musique); } catch (e) {} }
     };
     $('#jouer-plan').addEventListener('click', couperSon);
     $('#stop').onclick = () => { couperSon(); enLecture(false); eng.pause(); eng.mode = 'edition'; E.enPause = false; majPause(); afficher(); };
@@ -2072,6 +2067,7 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
       if (eng.planFixe == null && pc && pc.role === 'confirmation' && !Number(pc.duree) && t > 8 && !E._versMerci) { E._versMerci = true; toast('Aperçu : suite vers le remerciement (sur l\'invitation, il vient après la réponse de l\'invité)'); eng.allerRemerciement(); setTimeout(() => { E._versMerci = false; }, 1000); }
     };
     eng.onFin = () => { eng.mode = 'edition'; E.enPause = false; majPause(); afficher();
+      if (synchroSon) { synchroSon.stop(); synchroSon = null; }
       if (son) { const a = son, v0 = a.volume; son = null; const fd = setInterval(() => { a.volume = Math.max(0, a.volume - v0 / 10); if (a.volume <= 0.001) { clearInterval(fd); a.pause(); } }, 100); } };   // fin du remerciement : la chanson s'arrête en fondu
     eng.onAction = (a, cB) => {
       if (a === 'whatsapp' && eng.planCourant() && eng.planCourant().role === 'confirmation') { toast('Réponse par WhatsApp (simulée) : suite du film'); return eng.allerRemerciement(); }
@@ -4066,7 +4062,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           $('#mu-vol', box).oninput = e => { m.volume = Number(e.target.value); a.volume = m.volume; fin(); };
           segmentMusique(a, m);
           // durée du film (comme le film enregistré : les plans fixes comptent 6 s) et moment où la chanson s'arrête dans le film
-          const dureeFilm = (p.plans || []).filter(x => ['ouverture', 'intermediaire', 'confirmation', 'remerciement'].includes(x.role)).reduce((t, x) => t + (Number(x.duree) || 6), 0);
+          const dureeFilm = Moteur.dureeFilm(p);
           const mmss = x => Math.floor(x / 60) + ' min ' + String(Math.round(x % 60)).padStart(2, '0') + ' s';
           const calc = () => { const d = Number(m.debut) || 0, f = Number(m.fin) || 0, z = $('#mu-calc', box); if (!z) return;
             z.innerHTML = 'Film : <b>' + mmss(dureeFilm) + '</b>' + (f > d ? ' · morceau gardé : ' + mmss(f - d) + (Math.abs((f - d) - dureeFilm) < 1 ? ' ✓ il finit avec le film' : (f - d) < dureeFilm ? ' — <b>il s\'arrête ' + Math.round(dureeFilm - (f - d)) + ' s avant la fin du film</b> (« Jusqu\'à la fin du film » pour caler)' : ' — plus long que le film, coupé en fondu à la fin') : ''); };

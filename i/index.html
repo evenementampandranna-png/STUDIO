@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612031657"></script>
-<script src="../moteur/moteur.js?v=202612031657"></script>
-<script src="../moteur/fabrique.js?v=202612031657"></script>
-<script src="../moteur/base.js?v=202612031657"></script>
+<script src="../config.js?v=202612040834"></script>
+<script src="../moteur/moteur.js?v=202612040834"></script>
+<script src="../moteur/fabrique.js?v=202612040834"></script>
+<script src="../moteur/base.js?v=202612040834"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -254,31 +254,13 @@
     const debutM = Number(projet.musique.debut) || 0;
     musique.volume = projet.musique.volume != null ? projet.musique.volume : .8;
     musique.addEventListener('loadedmetadata', () => { if (debutM) musique.currentTime = debutM; }, { once: true });
-    // fin de la chanson : elle reprend au début seulement pendant le film ; après (confirmation, remerciement) elle s'arrête
-    const apresFilm = () => { const m = window.moteurInvitation, p = m && m.planCourant && m.planCourant(); return !!(p && (p.role === 'confirmation' || p.role === 'remerciement')); };
-    musique.addEventListener('ended', () => { musique.currentTime = debutM; if (apresFilm()) { musique._finie = true; musique.pause(); } else musique.play().catch(() => {}); });
-    const finM = Number(projet.musique.fin) || 0;   // chanson coupée par le studio : on reboucle sur le morceau choisi
-    if (finM > debutM) musique.addEventListener('timeupdate', () => { if (musique.currentTime >= finM) { musique.currentTime = debutM; if (apresFilm()) { musique._finie = true; musique.pause(); } } });
     $('#son').style.display = 'block';
-    $('#son').onclick = () => { if (musique.paused) { musique.play(); $('#son').textContent = '♪'; } else { musique.pause(); $('#son').textContent = '×'; } };
   }
-  // La musique s'arrête (en fondu) à la fin du remerciement, comme dans le film enregistré ; elle reprend si l'on revoit le film
+  // La chanson suit le temps du film : elle attend quand une vidéo charge, et finit avec le remerciement (fondu), sans repartir au début
+  let synchroM = null;
   if (musique) {
-    const volM = musique.volume, debutM = Number(projet.musique.debut) || 0; let finie = false, fondu = null;
-    // la musique continue pendant la confirmation et le remerciement ; elle s'arrête quand le remerciement est terminé
-    const finDuFilm = p => p && p.role === 'remerciement' && !moteur.lecture;
-    const horsFilm = p => p && (p.role === 'confirmation' || p.role === 'remerciement');
-    setInterval(() => {
-      if ($('#ecran-ouvrir').style.display !== 'none') return;
-      const p = moteur.planCourant();
-      if (finDuFilm(p) && !finie && $('#pause').textContent !== '▶') {
-        finie = true; musique._finie = true; clearInterval(fondu);
-        fondu = setInterval(() => { musique.volume = Math.max(0, musique.volume - volM / 20); if (musique.volume <= 0.001) { clearInterval(fondu); musique.pause(); musique.volume = volM; } }, 100);
-      } else if (p && !horsFilm(p) && (finie || musique._finie)) {
-        finie = false; musique._finie = false; clearInterval(fondu); musique.volume = volM; musique.currentTime = debutM;
-        if ($('#son').textContent !== '×' && $('#pause').textContent !== '▶') musique.play().catch(() => {});
-      }
-    }, 300);
+    synchroM = Moteur.synchroMusique(moteur, musique, projet.musique, { inactif: () => $('#ecran-ouvrir').style.display !== 'none', enPause: () => $('#pause').textContent === '▶' });
+    $('#son').onclick = () => { synchroM.coupe = !synchroM.coupe; $('#son').textContent = synchroM.coupe ? '×' : '♪'; if (synchroM.coupe) musique.pause(); };
   }
   $('#ecran-ouvrir').addEventListener('click', () => {
     $('#ecran-ouvrir').style.display = 'none';
@@ -293,7 +275,7 @@
     if (!enPause && !moteur.lecture) return false;
     enPause = !enPause;
     if (enPause) { moteur.pause(); if (musique) musique.pause(); $('#pause').textContent = '▶'; $('#pause').setAttribute('aria-label', 'Reprendre'); }
-    else { moteur.reprendre(); if (musique && !musique._finie && $('#son').textContent !== '×') musique.play().catch(() => {}); $('#pause').textContent = '❚❚'; $('#pause').setAttribute('aria-label', 'Pause'); }
+    else { moteur.reprendre(); $('#pause').textContent = '❚❚'; $('#pause').setAttribute('aria-label', 'Pause'); }
     indic.classList.toggle('vu', enPause); if (!enPause) document.body.classList.remove('sans-controles');
     return true;
   };

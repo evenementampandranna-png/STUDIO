@@ -1253,7 +1253,6 @@
         try {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           musique = new Audio(); musique.crossOrigin = 'anonymous'; musique.src = opts.musique;
-          if (opts.fin > (opts.debut || 0)) musique.addEventListener('timeupdate', () => { if (musique.currentTime >= opts.fin) musique.currentTime = opts.debut || 0; });
           const srcN = audioCtx.createMediaElementSource(musique);
           const dest = audioCtx.createMediaStreamDestination();
           const gain = audioCtx.createGain(); gain.gain.value = opts.volume != null ? opts.volume : 0.9;
@@ -1276,9 +1275,11 @@
       rec.start(250);
       if (musique) { try { await audioCtx.resume(); musique.currentTime = opts.debut || 0; await musique.play(); } catch (e) {} }
       this.jouer(seq, 0);
+      const synchro = musique ? Moteur.synchroMusique(this, musique, { debut: opts.debut || 0, fin: opts.fin || 0, volume: 1 }) : null;
       await termine;
       await new Promise(r => setTimeout(r, 300));
       rec.stop();
+      if (synchro) synchro.stop();
       if (musique) musique.pause();
       await fini;
       this.onFin = ancienFin; this.onTemps = ancienTemps;
@@ -1333,6 +1334,49 @@
     document.head.appendChild(s);
   }
 
+  // Musique calée sur le film : la chanson suit le temps du film (et non l'horloge), pour finir exactement avec le remerciement.
+  // Durée « nominale » d'un plan = celle du film enregistré (confirmation sans durée : 7 s, autre plan sans durée : 4 s).
+  Moteur.dureeNominale = p => Number(p && p.duree) || (p && p.role === 'confirmation' ? 7 : 4);
+  Moteur.dureeFilm = projet => { const pl = (projet && projet.plans) || []; const ordre = ['ouverture', 'intermediaire', 'confirmation', 'remerciement'];
+    return pl.filter(p => ordre.includes(p.role)).reduce((t, p) => t + Moteur.dureeNominale(p), 0); };
+  Moteur.synchroMusique = function (moteur, audio, m, o) {
+    o = o || {};
+    const ctl = { coupe: false, arretee: false, fondu: null, stop() { clearInterval(tic); clearInterval(ctl.fondu); } };
+    const volume = () => (m && m.volume != null ? Number(m.volume) : 0.8);
+    let dernierT = -1, figeDepuis = 0;
+    const tic = setInterval(() => {
+      if (o.inactif && o.inactif()) return;
+      const seq = moteur.seq || [], pl = (moteur.projet && moteur.projet.plans) || [], p = moteur.planCourant && moteur.planCourant();
+      if (!p || !seq.length || moteur.planFixe != null) return;
+      const d = Number(m.debut) || 0, dureeSon = audio.duration || 0;
+      const f = Number(m.fin) > d ? Math.min(Number(m.fin), dureeSon || Infinity) : (dureeSon || Infinity);
+      let T0 = 0; for (let i = 0; i < moteur.pos; i++) T0 += Moteur.dureeNominale(pl[seq[i]]);
+      const n = Moteur.dureeNominale(p), attente = p.role === 'confirmation' && !(Number(p.duree) > 0) && !moteur.enFilm;
+      const tp = attente ? Math.min(moteur.t, n) : Math.min(moteur.t, n);
+      let cible = d + T0 + tp;
+      const fin = p.role === 'remerciement' && !moteur.lecture && moteur.pos === seq.length - 1;
+      // fin du remerciement : la chanson s'arrête en fondu
+      if (fin) { if (!audio.paused && !ctl.fondu) { const v0 = audio.volume; ctl.fondu = setInterval(() => { audio.volume = Math.max(0, audio.volume - v0 / 15); if (audio.volume <= 0.001) { clearInterval(ctl.fondu); ctl.fondu = null; audio.pause(); audio.volume = volume(); } }, 100); } ctl.arretee = true; return; }
+      if (ctl.fondu) { clearInterval(ctl.fondu); ctl.fondu = null; audio.volume = volume(); }
+      ctl.arretee = false;
+      const joue = moteur.lecture && !ctl.coupe && !(o.enPause && o.enPause());
+      // le film est figé (vidéo qui charge, onglet caché…) : la chanson attend aussi
+      if (joue && moteur.t === dernierT) { if (!figeDepuis) figeDepuis = performance.now(); } else figeDepuis = 0;
+      dernierT = moteur.t;
+      const fige = figeDepuis && performance.now() - figeDepuis > 350;
+      if (!joue || (fige && !attente)) { if (!audio.paused) audio.pause(); return; }
+      if (attente && moteur.t > n) {
+        // l'invité lit la confirmation : la chanson continue librement ; au bout de la part prévue, elle repart du début du morceau
+        if (audio.currentTime >= Math.min(f, d + T0 + n) - 0.05) audio.currentTime = d;
+        if (audio.paused) audio.play().catch(() => {});
+        return;
+      }
+      if (cible >= f - 0.05) { if (!audio.paused) audio.pause(); return; }   // chanson plus courte que le film : elle se tait
+      if (Math.abs(audio.currentTime - cible) > 0.45) { try { audio.currentTime = cible; } catch (e) {} }
+      if (audio.paused) audio.play().catch(() => {});
+    }, 200);
+    return ctl;
+  };
   global.Moteur = Moteur;
   // Langues proposées pour les invitations
   const LANGUES = { mg: 'Malagasy', fr: 'Français', en: 'English', de: 'Deutsch', it: 'Italiano', es: 'Español', pt: 'Português', zh: '中文', ar: 'العربية', ru: 'Русский', ja: '日本語' };
