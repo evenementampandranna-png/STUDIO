@@ -1146,7 +1146,7 @@
         try {
           const ctxA = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
           const buf = await ctxA.decodeAudioData(await (await fetch(opts.musique)).arrayBuffer()); ctxA.close();
-          const n = Math.round(total * SR), deb = Math.round((opts.debut || 0) * SR), finS = Math.round((opts.fin || 0) * SR), vol = opts.volume != null ? opts.volume : 0.9, fondu = Math.min(n, 2.5 * SR);
+          const n = Math.round(total * SR), deb = Math.round((opts.debut || 0) * SR), finS = opts.fin > (opts.debut || 0) ? Math.round(Math.max(opts.fin, (opts.debut || 0) + total) * SR) : 0, vol = opts.volume != null ? opts.volume : 0.9, fondu = Math.min(n, 2.5 * SR);
           const canaux = [0, 1].map(k => { const src = buf.getChannelData(Math.min(k, buf.numberOfChannels - 1)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const j = finS > deb ? deb + (i % Math.max(1, Math.min(finS, src.length) - deb)) : (deb + i) % src.length; o[i] = src[j] * vol * (i > n - fondu ? (n - i) / fondu : 1); } return o; });
           for (const c of ['mp4a.40.2', 'opus']) { if ((await AudioEncoder.isConfigSupported({ codec: c, sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported) { audio = { codec: c, canaux, n }; break; } }
         } catch (e) { console.warn('audio du film', e); }
@@ -1349,7 +1349,8 @@
       const seq = moteur.seq || [], pl = (moteur.projet && moteur.projet.plans) || [], p = moteur.planCourant && moteur.planCourant();
       if (!p || !seq.length || moteur.planFixe != null) return;
       const d = Number(m.debut) || 0, dureeSon = audio.duration || 0;
-      const f = Number(m.fin) > d ? Math.min(Number(m.fin), dureeSon || Infinity) : (dureeSon || Infinity);
+      // une coupure ne peut pas arrêter la chanson avant la fin du film : elle va au moins jusqu'au bout du remerciement
+      const f = Number(m.fin) > d ? Math.min(Math.max(Number(m.fin), d + Moteur.dureeFilm(moteur.projet)), dureeSon || Infinity) : (dureeSon || Infinity);
       let T0 = 0; for (let i = 0; i < moteur.pos; i++) T0 += Moteur.dureeNominale(pl[seq[i]]);
       const n = Moteur.dureeNominale(p), attente = p.role === 'confirmation' && !(Number(p.duree) > 0) && !moteur.enFilm;
       const tp = attente ? Math.min(moteur.t, n) : Math.min(moteur.t, n);

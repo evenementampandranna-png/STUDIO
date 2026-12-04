@@ -4066,11 +4066,14 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           const mmss = x => Math.floor(x / 60) + ' min ' + String(Math.round(x % 60)).padStart(2, '0') + ' s';
           const calc = () => { const d = Number(m.debut) || 0, f = Number(m.fin) || 0, z = $('#mu-calc', box); if (!z) return;
             z.innerHTML = 'Film : <b>' + mmss(dureeFilm) + '</b>' + (f > d ? ' · morceau gardé : ' + mmss(f - d) + (Math.abs((f - d) - dureeFilm) < 1 ? ' ✓ il finit avec le film' : (f - d) < dureeFilm ? ' — <b>il s\'arrête ' + Math.round(dureeFilm - (f - d)) + ' s avant la fin du film</b> (« Jusqu\'à la fin du film » pour caler)' : ' — plus long que le film, coupé en fondu à la fin') : ''); };
+          // une coupure plus courte que le film est corrigée tout de suite : la chanson va jusqu'à la fin du remerciement
+          const caler = () => { const d = Number(m.debut) || 0; if (Number(m.fin) > d && Number(m.fin) - d < dureeFilm - 0.25) { m.fin = Math.round((d + dureeFilm) * 2) / 2; const z = $('#mu-fin', box); if (z) z.value = m.fin; fin(); toast('Coupure recalée : la chanson va jusqu\'à la fin du film (' + mmss(dureeFilm) + ')'); } };
+          caler(); $('#mu-debut', box).addEventListener('change', () => { caler(); calc(); });
           calc(); const calcSuite = setInterval(() => { if (!document.body.contains(box)) return clearInterval(calcSuite); calc(); }, 700);
           $('#mu-fin-film', box).onclick = () => { m.fin = Math.round(((Number(m.debut) || 0) + dureeFilm) * 2) / 2; $('#mu-fin', box).value = m.fin; fin(); calc(); toast('La chanson finit avec le film (' + mmss(dureeFilm) + ')'); };
           const finOk = () => { const d = Number(m.debut) || 0; if (m.fin && m.fin <= d) { m.fin = 0; $('#mu-fin', box).value = ''; toast('La fin doit être après le début'); } };
-          $('#mu-fin', box).onchange = e => { m.fin = Math.max(0, Number(e.target.value) || 0); finOk(); fin(); if (m.fin) toast('Morceau gardé : de ' + (Number(m.debut) || 0) + ' s à ' + m.fin + ' s (il tourne en boucle)'); };
-          $('#mu-ici-fin', box).onclick = () => { m.fin = Math.round(a.currentTime * 2) / 2; $('#mu-fin', box).value = m.fin; finOk(); fin(); if (m.fin) toast('La chanson sera coupée à ' + m.fin + ' s'); };
+          $('#mu-fin', box).onchange = e => { m.fin = Math.max(0, Number(e.target.value) || 0); finOk(); caler(); fin(); if (m.fin) toast('Morceau gardé : de ' + (Number(m.debut) || 0) + ' s à ' + m.fin + ' s (il tourne en boucle)'); };
+          $('#mu-ici-fin', box).onclick = () => { m.fin = Math.round(a.currentTime * 2) / 2; $('#mu-fin', box).value = m.fin; finOk(); caler(); fin(); if (m.fin) toast('La chanson sera coupée à ' + m.fin + ' s'); };
           $('#mu-test', box).onclick = () => { a.currentTime = Number(m.debut) || 0; a.play(); };
           $('#mu-suppr', box).onclick = () => { a.pause(); p.musique = null; fin(); rendre(); };
           $('#mu-ok', box).onclick = () => { a.pause(); fermer(); };
