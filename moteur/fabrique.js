@@ -573,7 +573,10 @@ ${JSON.stringify(textes, null, 1)}`;
       if (p.role !== 'confirmation') return;
       const ouvrir = (p.calques || []).some(c => c.condition === 'famille' && (c.action === 'confirmer' || c.action === 'refuser'));
       if (!ouvrir) return;
+      // textes, images et formes « famille » : visibles pour tous comme dans le studio, sauf un texte qui nomme la famille ({famille}, {places}…)
+      const perso = c => [c.texte].concat(Object.values(c.trad || {})).some(t => /\{(famille|places|adultes|enfants)\}/.test(String(t || '')));
       p.calques.forEach(c => {
+        if (c.condition === 'famille' && c.type !== 'bouton' && c.type !== 'compteur' && !perso(c)) c.condition = '';
         if (c.condition === 'famille' && (c.type === 'compteur' || c.action === 'confirmer' || c.action === 'refuser')) c.condition = '';
         if (c.condition === 'general' && c.action === 'whatsapp') c.masque = true;
       });

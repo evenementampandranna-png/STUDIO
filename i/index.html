@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612041013"></script>
-<script src="../moteur/moteur.js?v=202612041013"></script>
-<script src="../moteur/fabrique.js?v=202612041013"></script>
-<script src="../moteur/base.js?v=202612041013"></script>
+<script src="../config.js?v=202612041043"></script>
+<script src="../moteur/moteur.js?v=202612041043"></script>
+<script src="../moteur/fabrique.js?v=202612041043"></script>
+<script src="../moteur/base.js?v=202612041043"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -252,14 +252,24 @@
     const bd = document.createElement('div'); bd.id = 'bandeau-demo';
     bd.textContent = sbConf ? (fiche.langue === 'mg' ? 'Fanandramana (DÉMO)' : 'Version de démonstration') : fiche.langue === 'mg' ? 'Fanandramana (DÉMO) — tsy voatahiry ny valiny' : 'Version de démonstration — les réponses ne sont pas enregistrées';
     document.body.appendChild(bd);
-    // comme l'aperçu du studio : sans réponse, le film continue tout seul vers le remerciement (10 s)
-    let entree = 0, dejaMerci = false;
+  }
+  // Comme dans le studio et la démo : sans réponse, le film continue tout seul jusqu'au remerciement (après 10 s sur la confirmation).
+  // L'invité qui n'a pas encore répondu garde un bouton pour revenir répondre.
+  if (!apercu) {
+    let entree = 0, auto = false;
+    const btnRep = document.createElement('button'); btnRep.id = 'btn-repondre'; btnRep.type = 'button';
+    btnRep.textContent = fiche.langue === 'mg' ? '✓ Hamaly ny fanasana' : fiche.langue === 'en' ? '✓ Reply to the invitation' : '✓ Répondre à l\'invitation';
+    btnRep.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:none;border:0;border-radius:999px;padding:12px 22px;font:600 15px system-ui,sans-serif;background:#7a1f2b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+    document.body.appendChild(btnRep);
+    btnRep.onclick = e => { e.stopPropagation(); btnRep.style.display = 'none'; auto = false; const pl = moteur.projet.plans, i = moteur.seq.findIndex(k => pl[k].role === 'confirmation'); if (i >= 0) moteur.allerA(i); };
     setInterval(() => {
       const p = moteur.planCourant();
+      btnRep.style.display = auto && p && p.role === 'remerciement' ? 'block' : 'none';
       if (!p || p.role !== 'confirmation' || !moteur.lecture) { entree = 0; return; }
+      auto = false;
       if (!entree) { entree = Date.now(); return; }
       const ouvert = $('#bandeau') && $('#bandeau').style.display && $('#bandeau').style.display !== 'none';
-      if (!dejaMerci && !ouvert && Date.now() - entree > 10000) { dejaMerci = true; moteur.allerRemerciement(); setTimeout(() => { dejaMerci = false; entree = 0; }, 2000); }
+      if (!ouvert && Date.now() - entree > 10000) { auto = true; entree = 0; moteur.allerRemerciement(); }
     }, 500);
   }
   window.moteurInvitation = moteur;
