@@ -1,5 +1,19 @@
 window.VITRINE = [
  {
+  "slug": "film-fmxa9pcj4wrd",
+  "film": true,
+  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxa9ye76zckl.mp4",
+  "titre": "Gender Reveal Party",
+  "type": "Film vidéo",
+  "vignette": "medias/films/fmxa9pcj4wrd.jpg",
+  "auteur": "Rova",
+  "equipe": "filmmxa9ye76zckl",
+  "projet": "10exl2on",
+  "categorie": "autre",
+  "description": "Découverte du sexe de bébé",
+  "date": "2026-12-05"
+ },
+ {
   "slug": "film-fmx35nojmtsb",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmx35nql1z7fz.mp4",
