@@ -1,5 +1,19 @@
 window.VITRINE = [
  {
+  "slug": "film-fmxd50346rkp",
+  "film": true,
+  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxd508oik2xi.mp4",
+  "titre": "FANASANA FANAMBADIANA",
+  "type": "Film vidéo",
+  "vignette": "medias/films/fmxd50346rkp.jpg",
+  "auteur": "Fiorenana",
+  "equipe": "filmmxd508oik2xi",
+  "projet": "twoyqxtg",
+  "categorie": "mariage",
+  "description": "invitation mariage",
+  "date": "2026-12-07"
+ },
+ {
   "slug": "film-fmxd2a6hj04x",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxd2a8dxzjuj.mp4",
