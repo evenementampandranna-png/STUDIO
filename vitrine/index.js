@@ -14,34 +14,6 @@ window.VITRINE = [
   "date": "2026-12-09"
  },
  {
-  "slug": "film-fmxd2a6hj04x",
-  "film": true,
-  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxd2a8dxzjuj.mp4",
-  "titre": "INVITATION  CONFIRMATION",
-  "type": "Film vidéo",
-  "vignette": "medias/films/fmxd2a6hj04x.jpg",
-  "auteur": "Fiorenana",
-  "equipe": "filmmxd2a8dxzjuj",
-  "projet": "go62q55t",
-  "categorie": "bapteme",
-  "description": "confirmation",
-  "date": "2026-12-07"
- },
- {
-  "slug": "film-fmxa2g20mxvf",
-  "film": true,
-  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxa2g3yo0ygy.mp4",
-  "titre": "INVITATION À NOTRE CONFIRMATION",
-  "type": "Film vidéo",
-  "vignette": "medias/films/fmxa2g20mxvf.jpg",
-  "auteur": "Fiorenana",
-  "equipe": "filmmxa2g3yo0ygy",
-  "projet": "go62q55t",
-  "categorie": "bapteme",
-  "description": "confirmation",
-  "date": "2026-12-07"
- },
- {
   "slug": "film-fmxcy7bi2uuc",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxcy7edhkrx0.mp4",
