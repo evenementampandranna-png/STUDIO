@@ -1,0 +1,860 @@
+{
+ "id": "wl24fsog",
+ "slug": "sitraka-seheno-5n0w",
+ "version": 1,
+ "cree": "2026-12-04T12:28:56.082Z",
+ "modifie": "2026-12-09T13:22:52.374Z",
+ "fiche": {
+  "titre": "Sitraka & Seheno",
+  "type": "mariage",
+  "langue": "fr",
+  "hotes": [
+   {
+    "nom_complet": "Sitraka",
+    "surnom": "RANDRIARO"
+   },
+   {
+    "nom_complet": "Seheno",
+    "surnom": "HANTATIANA"
+   }
+  ],
+  "celebres": [
+   {
+    "nom_complet": "Sitraka",
+    "occasion": "mariage"
+   },
+   {
+    "nom_complet": "Seheno",
+    "occasion": "mariage"
+   }
+  ],
+  "date": "2027-07-03",
+  "heure": "08:00",
+  "lieux": [
+   {
+    "nom": "FLM Ambatobe",
+    "role": "ceremonie",
+    "maps": "",
+    "adresse": ""
+   },
+   {
+    "nom": "Espace Malala",
+    "role": "reception",
+    "maps": "",
+    "adresse": ""
+   }
+  ],
+  "date_limite": "2027-07-01",
+  "contacts": [
+   {
+    "nom": "Sitraka",
+    "telephone": "038 95 387 65"
+   },
+   {
+    "nom": "Seheno",
+    "telephone": "033 87 668 82"
+   }
+  ],
+  "phrases": [
+   "« Que tout ce que vous faites se fasse avec amour. »",
+   "1 Corinthiens 16:14",
+   "Sitraka & Seheno",
+   "C’est avec une immense joie et beaucoup d’amour que nous vous invitons à partager le plus beau jour de notre vie.",
+   "Samedi 3 juillet 2027",
+   "Programme",
+   "08h00 : Bénédiction nuptiale à l’église FLM Ambatobe.",
+   "Réception à l’Espace Malala, Ampitatafika.",
+   "Invitation valable pour 4 personnes.",
+   "Merci de confirmer votre présence au plus tard le 1er juillet 2027.",
+   "Votre présence, vos prières et vos bénédictions seront pour nous de précieux cadeaux.",
+   "Que Dieu nous bénisse tous !",
+   "Avec tout notre amour,",
+   "Sitraka & Seheno"
+  ],
+  "remerciement": "Votre présence, vos prières et vos bénédictions seront pour nous de précieux cadeaux.Que Dieu nous bénisse tous !Avec tout notre amour,Sitraka & Seheno",
+  "a_verifier": [
+   "Les noms complets de Sitraka et Seheno ne sont pas précisés.",
+   "L’adresse exacte de l’église FLM Ambatobe n’est pas précisée.",
+   "L’heure de la réception n’est pas précisée."
+  ],
+  "categorie": "mariage",
+  "description": "INVITATION MARIAGE"
+ },
+ "style": {
+  "police_titre": "Great Vibes",
+  "police_texte": "Cormorant Garamond",
+  "couleur": "#7a1f2b",
+  "couleur2": "#9c6b3f"
+ },
+ "musique": {
+  "src": "medias/5bvd9464.mp3",
+  "nom": "Mr SAYDA  -  Vokatry Ny Foko  ( Official Vidéo 2021 )_128kbps.mp3",
+  "volume": 0.8,
+  "debut": 8
+ },
+ "mise_en_page": true,
+ "plans": [
+  {
+   "id": "5qu9um4u",
+   "role": "ouverture",
+   "duree": 9,
+   "fond": {
+    "media": "medias/m97j1ocrz.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0,
+    "coupe": {
+     "debut": 2.5,
+     "fin": 12
+    }
+   },
+   "transition": {
+    "type": "aucune",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "uazk2pnl",
+     "type": "bouton",
+     "texte": "Passer ›",
+     "action": "passer",
+     "x": 84,
+     "y": 4,
+     "largeur": 26,
+     "taille": 2,
+     "couleur": "#7a1f2b",
+     "style": "lien",
+     "debut": 0
+    }
+   ]
+  },
+  {
+   "id": "e5ny2951",
+   "role": "intermediaire",
+   "duree": 6,
+   "fond": {
+    "media": "medias/m40qknzwg.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "35bybbyh",
+     "type": "texte",
+     "texte": "Que tout ce que vous faites se fasse avec amour. \n\n1 Corinthiens 16:14",
+     "x": 50,
+     "y": 50,
+     "largeur": 74.7,
+     "police": "Lobster",
+     "taille": 5.2,
+     "couleur": "#7a1f2b",
+     "gras": false,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.3,
+     "fin": "",
+     "animation": "ecriture",
+     "styles": [
+      {
+       "d": 0,
+       "f": 50,
+       "police": "Great Vibes",
+       "taille": 5.5,
+       "couleur": "#e0b415",
+       "gras": false
+      },
+      {
+       "d": 50,
+       "f": 51,
+       "police": "Quicksand",
+       "taille": 4.8
+      },
+      {
+       "d": 51,
+       "f": 52,
+       "police": "Satisfy",
+       "taille": 4.2
+      },
+      {
+       "d": 52,
+       "f": 70,
+       "police": "Cookie",
+       "taille": 4.2
+      }
+     ]
+    },
+    {
+     "id": "rzp1hppe",
+     "type": "image",
+     "media": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22900%22%20viewBox%3D%220%200%20240%20180%22%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%22104%22%20r%3D%2252%22%20fill%3D%22none%22%20stroke%3D%22%23b08a4f%22%20stroke-width%3D%2211%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22104%22%20r%3D%2252%22%20fill%3D%22none%22%20stroke%3D%22%237a1f2b%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M76%2040L92%2022L108%2040L92%2056Z%22%20fill%3D%22%237a1f2b%22%20stroke%3D%22%23b08a4f%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E",
+     "illu": {
+      "id": "alliances",
+      "c": "#7a1f2b",
+      "a": "#b08a4f"
+     },
+     "x": 50,
+     "y": 30,
+     "largeur": 19.1,
+     "hauteur": 8,
+     "forme": "",
+     "animation": "fondu",
+     "sortie": "aucune",
+     "debut": 0.2
+    }
+   ]
+  },
+  {
+   "id": "kq17pdml",
+   "role": "intermediaire",
+   "duree": 4.5,
+   "fond": {
+    "media": "medias/mobmou2gz.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "64rxg2hp",
+     "type": "texte",
+     "texte": "RANDRIAVO\nSitraka\n ",
+     "x": 50,
+     "y": 30.8,
+     "largeur": 77.6,
+     "police": "Accidental Presidency",
+     "taille": 5.1,
+     "couleur": "#7a1f2b",
+     "gras": false,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.4,
+     "fin": "",
+     "animation": "fondu-montee",
+     "styles": [
+      {
+       "d": 0,
+       "f": 9,
+       "police": "Kaushan Script",
+       "couleur": "#c0a235",
+       "gras": true,
+       "italique": false
+      },
+      {
+       "d": 9,
+       "f": 10,
+       "police": "Kaushan Script",
+       "gras": true,
+       "italique": false
+      },
+      {
+       "d": 10,
+       "f": 17,
+       "police": "Tangerine",
+       "taille": 8,
+       "couleur": "#000000",
+       "gras": true,
+       "italique": false,
+       "espace": 0.02
+      },
+      {
+       "d": 17,
+       "f": 18,
+       "police": "Tangerine",
+       "taille": 8,
+       "couleur": "#000000"
+      }
+     ]
+    },
+    {
+     "id": "kucjt7pm",
+     "type": "texte",
+     "texte": "MALALATIANA Seheno",
+     "x": 46,
+     "y": 55.7,
+     "largeur": 62,
+     "police": "Corinthia",
+     "taille": 5.6,
+     "couleur": "#7a1f2b",
+     "align": "center",
+     "ombre": true,
+     "debut": 0.4,
+     "animation": "fondu-montee",
+     "sortie": "aucune",
+     "gras": false,
+     "styles": [
+      {
+       "d": 0,
+       "f": 11,
+       "police": "Kaushan Script",
+       "couleur": "#ae9537",
+       "gras": true
+      },
+      {
+       "d": 11,
+       "f": 12,
+       "police": "Dancing Script",
+       "couleur": "#ae8a0a"
+      },
+      {
+       "d": 12,
+       "f": 18,
+       "police": "Satisfy",
+       "couleur": "#000000"
+      }
+     ]
+    },
+    {
+     "id": "j77e6gcl",
+     "type": "texte",
+     "texte": "&",
+     "x": 50,
+     "y": 42.2,
+     "largeur": 12.6,
+     "police": "Cormorant Garamond",
+     "taille": 5.6,
+     "couleur": "#7a1f2b",
+     "align": "center",
+     "ombre": true,
+     "debut": 0.4,
+     "animation": "fondu-montee",
+     "sortie": "aucune",
+     "gras": true
+    }
+   ]
+  },
+  {
+   "id": "191chtge",
+   "role": "intermediaire",
+   "duree": 4.5,
+   "fond": {
+    "media": "medias/m395vq0fl.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0,
+    "coupe": {
+     "debut": 0.5,
+     "fin": 12
+    }
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
+   "id": "qlwk2nc7",
+   "role": "intermediaire",
+   "duree": 7.5,
+   "fond": {
+    "media": "medias/mn4mq8yk4.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "gn5b3jnq",
+     "type": "texte",
+     "texte": "C’est avec une immense joie \net beaucoup d’amour\n que nous vous invitons \nà partager le plus beau jour\n de notre vie.",
+     "x": 42.7,
+     "y": 49,
+     "largeur": 100,
+     "police": "Italianno",
+     "taille": 5.6,
+     "couleur": "#7a1f2b",
+     "gras": false,
+     "align": "right",
+     "ombre": true,
+     "debut": 0.4,
+     "fin": "",
+     "animation": "fondu-montee",
+     "styles": [
+      {
+       "d": 0,
+       "f": 117,
+       "police": "Great Vibes"
+      }
+     ]
+    },
+    {
+     "id": "n82kg0e8",
+     "type": "image",
+     "media": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%221200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cpath%20d%3D%22M70%20176.04C44.8%20157.14%2032.2%20142.44%2032.2%20127.74000000000001C32.2%20115.14%2042.7%20107.58%2053.2%20107.58C61.6%20107.58%2067.06%20112.62%2070%20118.5C72.94%20112.62%2078.4%20107.58%2086.8%20107.58C97.3%20107.58%20107.8%20115.14%20107.8%20127.74000000000001C107.8%20142.44%2095.2%20157.14%2070%20176.04Z%22%20fill%3D%22%237a1f2b%22%2F%3E%3Cpath%20d%3D%22M130%20118.6C112%20105.1%20103%2094.6%20103%2084.1C103%2075.1%20110.5%2069.7%20118%2069.7C124%2069.7%20127.9%2073.3%20130%2077.5C132.1%2073.3%20136%2069.7%20142%2069.7C149.5%2069.7%20157%2075.1%20157%2084.1C157%2094.6%20148%20105.1%20130%20118.6Z%22%20fill%3D%22%23b08a4f%22%2F%3E%3Cpath%20d%3D%22M84%2072.4C72%2063.4%2066%2056.4%2066%2049.4C66%2043.4%2071%2039.8%2076%2039.8C80%2039.8%2082.6%2042.2%2084%2045C85.4%2042.2%2088%2039.8%2092%2039.8C97%2039.8%20102%2043.4%20102%2049.4C102%2056.4%2096%2063.4%2084%2072.4Z%22%20fill%3D%22%237a1f2b%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M150%2044.68C141.6%2038.38%20137.4%2033.48%20137.4%2028.58C137.4%2024.38%20140.9%2021.86%20144.4%2021.86C147.2%2021.86%20149.02%2023.54%20150%2025.5C150.98%2023.54%20152.8%2021.86%20155.6%2021.86C159.1%2021.86%20162.6%2024.38%20162.6%2028.58C162.6%2033.48%20158.4%2038.38%20150%2044.68Z%22%20fill%3D%22%23b08a4f%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E",
+     "illu": {
+      "id": "coeurs-envoles",
+      "c": "#7a1f2b",
+      "a": "#b08a4f"
+     },
+     "x": 59.7,
+     "y": 22.4,
+     "largeur": 19.1,
+     "hauteur": 10.7,
+     "forme": "",
+     "animation": "fondu",
+     "sortie": "aucune",
+     "debut": 0.2
+    }
+   ]
+  },
+  {
+   "id": "56zsx1tk",
+   "role": "intermediaire",
+   "duree": 10,
+   "fond": {
+    "media": "medias/mnv9j3pnj.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "z1mge7rc",
+     "x": 37.9,
+     "y": 70,
+     "largeur": 68.6,
+     "debut": 7.4,
+     "couleur": "#9c6b3f",
+     "type": "texte",
+     "texte": "Samedi 24 Juillet 2027",
+     "police": "Great Vibes",
+     "taille": 4.4,
+     "align": "center",
+     "ombre": true,
+     "animation": "fondu-montee",
+     "sortie": "aucune",
+     "gras": false
+    }
+   ]
+  },
+  {
+   "id": "j4bj8vdp",
+   "role": "intermediaire",
+   "duree": 5,
+   "fond": {
+    "media": "medias/m3cya6sa4.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
+   "id": "2tmmj0fa",
+   "role": "intermediaire",
+   "duree": 6.5,
+   "fond": {
+    "media": "medias/mtdfn2clo.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
+   "id": "iyrjsovg",
+   "role": "confirmation",
+   "duree": 0,
+   "fond": {
+    "media": "medias/m40qknzwg.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "awwnxabd",
+     "type": "texte",
+     "texte": "Pour confirmation",
+     "x": 49.5,
+     "y": 13.8,
+     "largeur": 79.8,
+     "police": "Tangerine",
+     "taille": 9,
+     "couleur": "#7a1f2b",
+     "gras": true,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.2,
+     "fin": "",
+     "animation": "fondu-montee",
+     "condition": "famille"
+    },
+    {
+     "id": "g3kcr03p",
+     "type": "texte",
+     "texte": "Nous invitons {places} personnes",
+     "x": 50.5,
+     "y": 26.3,
+     "largeur": 55.9,
+     "police": "League Gothic",
+     "taille": 4.6,
+     "couleur": "#7a1f2b",
+     "gras": false,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.4,
+     "fin": "",
+     "animation": "fondu-montee",
+     "condition": "famille"
+    },
+    {
+     "id": "5lyn7ke2",
+     "type": "texte",
+     "texte": "Merci de confirmer votre présence au plus tard le 18 juillet 2027.",
+     "x": 50,
+     "y": 35,
+     "largeur": 70,
+     "police": "Cormorant Garamond",
+     "taille": 2.7,
+     "couleur": "#7a1f2b",
+     "gras": false,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.6,
+     "fin": "",
+     "animation": "fondu-montee"
+    },
+    {
+     "id": "mftig2wq",
+     "type": "texte",
+     "texte": "Le grand jour dans",
+     "x": 51,
+     "y": 41.5,
+     "largeur": 64.8,
+     "police": "Cormorant Garamond",
+     "taille": 3.2,
+     "couleur": "#9c6b3f",
+     "gras": false,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.8,
+     "fin": "",
+     "animation": "fondu-montee",
+     "majuscules": true
+    },
+    {
+     "id": "idpuugiy",
+     "type": "texte",
+     "texte": "{compte_a_rebours}",
+     "x": 50.5,
+     "y": 45.1,
+     "largeur": 78,
+     "police": "Cormorant Garamond",
+     "taille": 2.6,
+     "couleur": "#7a1f2b",
+     "gras": true,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.8,
+     "fin": "",
+     "animation": "fondu"
+    },
+    {
+     "id": "qqhg1md5",
+     "type": "compteur",
+     "texte": "Adultes",
+     "action": "",
+     "x": 50,
+     "y": 52.37500000000001,
+     "largeur": 66,
+     "taille": 2.3,
+     "couleur": "#7a1f2b",
+     "style": "plein",
+     "debut": 0,
+     "condition": "famille",
+     "champ": "adultes",
+     "min": 0,
+     "defaut": 1
+    },
+    {
+     "id": "tq7rhe3z",
+     "type": "compteur",
+     "texte": "Enfants",
+     "action": "",
+     "x": 50,
+     "y": 58.87500000000001,
+     "largeur": 66,
+     "taille": 2.3,
+     "couleur": "#7a1f2b",
+     "style": "plein",
+     "debut": 0,
+     "condition": "famille",
+     "champ": "enfants",
+     "min": 0,
+     "defaut": 0
+    },
+    {
+     "id": "bas2fnaj",
+     "type": "bouton",
+     "texte": "Je confirme ma présence",
+     "action": "confirmer",
+     "x": 50,
+     "y": 66.375,
+     "largeur": 66,
+     "taille": 2.4,
+     "couleur": "#7a1f2b",
+     "style": "plein",
+     "debut": 0,
+     "condition": "famille"
+    },
+    {
+     "id": "imuxoi7p",
+     "type": "bouton",
+     "texte": "Je ne pourrai pas venir",
+     "action": "refuser",
+     "x": 50,
+     "y": 73.4,
+     "largeur": 66,
+     "taille": 2.1,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "condition": "famille"
+    },
+    {
+     "id": "cgaz8az3",
+     "type": "bouton",
+     "texte": "Répondre sur WhatsApp",
+     "action": "whatsapp",
+     "x": 50,
+     "y": 57.37500000000001,
+     "largeur": 66,
+     "taille": 2.4,
+     "couleur": "#7a1f2b",
+     "style": "plein",
+     "debut": 0,
+     "condition": "general",
+     "cible": 0
+    },
+    {
+     "id": "h20urhxe",
+     "type": "bouton",
+     "texte": "Maps · Eglise",
+     "action": "map",
+     "x": 33,
+     "y": 79.9,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 0,
+     "b_icone": "gmaps"
+    },
+    {
+     "id": "gippl33k",
+     "type": "bouton",
+     "texte": "Maps · Espace",
+     "action": "map",
+     "x": 67,
+     "y": 79.9,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 1,
+     "b_icone": "gmaps"
+    },
+    {
+     "id": "uagatjip",
+     "type": "bouton",
+     "texte": "Sitraka",
+     "action": "appeler",
+     "x": 33,
+     "y": 86.4,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 0
+    },
+    {
+     "id": "9a7e56f4",
+     "type": "bouton",
+     "texte": " Seheno",
+     "action": "appeler",
+     "x": 67,
+     "y": 86.4,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 1
+    },
+    {
+     "id": "10o9prfu",
+     "type": "bouton",
+     "texte": "038 95 387 65",
+     "action": "appeler",
+     "x": 33.5,
+     "y": 92.4,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 0,
+     "police": "League Spartan"
+    },
+    {
+     "id": "fi9ddds5",
+     "type": "bouton",
+     "texte": "033 87 668 82",
+     "action": "appeler",
+     "x": 67.5,
+     "y": 92.4,
+     "largeur": 33,
+     "taille": 1.8,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0,
+     "cible": 1,
+     "police": "League Spartan"
+    }
+   ]
+  },
+  {
+   "id": "ke8q180g",
+   "role": "remerciement",
+   "duree": 6,
+   "fond": {
+    "media": "medias/m40qknzwg.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": [
+    {
+     "id": "57qirmq5",
+     "type": "texte",
+     "texte": "Merci",
+     "x": 50,
+     "y": 18.2,
+     "largeur": 70,
+     "police": "Great Vibes",
+     "taille": 7,
+     "couleur": "#7a1f2b",
+     "gras": true,
+     "align": "center",
+     "ombre": true,
+     "debut": 0.3,
+     "fin": "",
+     "animation": "ecriture"
+    },
+    {
+     "id": "jp75xrm2",
+     "type": "texte",
+     "texte": "Votre présence, vos prières et vos bénédictions seront pour nous de précieux cadeaux.Que Dieu nous bénisse tous !Avec tout notre amour\nSitraka & Seheno",
+     "x": 50,
+     "y": 45.1,
+     "largeur": 66,
+     "police": "Cormorant Garamond",
+     "taille": 3.6,
+     "couleur": "#7a1f2b",
+     "gras": true,
+     "align": "center",
+     "ombre": true,
+     "debut": 1.6,
+     "fin": "",
+     "animation": "fondu-montee",
+     "styles": [
+      {
+       "d": 135,
+       "f": 151,
+       "police": "Great Vibes"
+      }
+     ]
+    },
+    {
+     "id": "o01h3vhw",
+     "type": "bouton",
+     "texte": "Partager",
+     "action": "partager",
+     "x": 50,
+     "y": 74,
+     "largeur": 52,
+     "taille": 2.4,
+     "couleur": "#7a1f2b",
+     "style": "plein",
+     "debut": 0
+    },
+    {
+     "id": "oxfwrf2a",
+     "type": "bouton",
+     "texte": "Revoir le film",
+     "action": "revoir",
+     "x": 50,
+     "y": 81,
+     "largeur": 52,
+     "taille": 2.1,
+     "couleur": "#7a1f2b",
+     "style": "contour",
+     "debut": 0
+    }
+   ]
+  }
+ ],
+ "guides": {
+  "v": [],
+  "h": []
+ },
+ "polices_perso": [
+  {
+   "nom": "Accidental Presidency",
+   "src": "polices/accidental-presidency.ttf"
+  }
+ ],
+ "statut": "valide",
+ "vitrine": false,
+ "vitrine_noms": false,
+ "reponses_generales": [],
+ "liens": {},
+ "publication": {
+  "date": "2026-12-09T13:22:52.375Z",
+  "firebase": null,
+  "supabase": {
+   "url": "https://wckwwupnidcnufnlclbw.supabase.co",
+   "anon": "sb_publishable_VzdoRK9u8WvDk1cZ6sIQZQ_qcxHeCZX"
+  }
+ },
+ "langues": [
+  "fr"
+ ]
+}
