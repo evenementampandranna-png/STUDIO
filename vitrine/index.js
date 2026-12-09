@@ -1,5 +1,19 @@
 window.VITRINE = [
  {
+  "slug": "film-fmxg6zmjvlga",
+  "film": true,
+  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxg6znvfdr7h.mp4",
+  "titre": "CONFIRMATION",
+  "type": "Film vidéo",
+  "vignette": "medias/films/fmxg6zmjvlga.jpg",
+  "auteur": "Fiorenana",
+  "equipe": "filmmxg6znvfdr7h",
+  "projet": "go62q55t",
+  "categorie": "bapteme",
+  "description": "confirmation",
+  "date": "2026-12-09"
+ },
+ {
   "slug": "film-fmxg23dqjkw4",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxg23foi8uf7.mp4",
