@@ -3,7 +3,7 @@
  "slug": "invitation-a-notre-confirmatio-scn7",
  "version": 1,
  "cree": "2026-12-01T11:33:24.313Z",
- "modifie": "2026-12-10T11:06:23.412Z",
+ "modifie": "2026-12-10T11:34:12.420Z",
  "fiche": {
   "titre": "INVITATION À NOTRE CONFIRMATION",
   "type": "confirmation",
@@ -304,7 +304,7 @@
    "role": "intermediaire",
    "duree": 10,
    "fond": {
-    "media": "medias/mf78lreb0.mp4",
+    "media": "medias/mr9p0v42g.mp4",
     "boucle": true,
     "assombrir": 0,
     "eclaircir": 0
@@ -792,10 +792,10 @@
  ],
  "publie_avant": "2026-12-04T07:20:06.987Z",
  "vitrine_publiee": false,
- "publie": "2026-12-04T07:23:53.872Z",
+ "publie": "2026-12-10T11:06:30.836Z",
  "liens": {},
  "publication": {
-  "date": "2026-12-10T11:06:24.714Z",
+  "date": "2026-12-10T11:34:13.516Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
