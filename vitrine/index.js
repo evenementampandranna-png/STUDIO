@@ -1,5 +1,19 @@
 window.VITRINE = [
  {
+  "slug": "film-fmxh69azz1hq",
+  "film": true,
+  "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxh69c94fm53.mp4",
+  "titre": "MARIAGE",
+  "type": "Film vidéo",
+  "vignette": "medias/films/fmxh69azz1hq.jpg",
+  "auteur": "Fiorenana",
+  "equipe": "filmmxh69c94fm53",
+  "projet": "twoyqxtg",
+  "categorie": "mariage",
+  "description": "invitation mariage",
+  "date": "2026-12-10"
+ },
+ {
   "slug": "film-fmxg6zmjvlga",
   "film": true,
   "video": "https://wckwwupnidcnufnlclbw.supabase.co/storage/v1/object/public/equipe/d29aee1cf2ec46fa937028bb468d3ba7/filmmxg6znvfdr7h.mp4",
