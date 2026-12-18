@@ -2884,13 +2884,13 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
       const col = $('#col-plans');
       col.innerHTML = `<div class="section-titre entete-plans" style="margin-top:0">Plans <span class="muet">${p.plans.length}</span></div>` + p.plans.map((pl, k) => {
         const textes = (pl.calques || []).filter(c => c.type === 'texte').map(c => c.texte).join(' · ');
-        const mobile = pl.role === 'intermediaire';
+        const mobile = pl.role === 'intermediaire', amovible = pl.role === 'confirmation';
         return `<div class="plan-carte ${k === E.i ? 'actif' : ''}" data-k="${k}">
           <img src="${esc(vignettePlan(pl))}" alt="">
-          <div style="min-width:0"><div class="role ${mobile ? '' : 'fixe'}">${k + 1}. ${ROLES[pl.role] || pl.role}</div><div class="resume">${esc(textes || '—')}</div><div class="muet">${Number(pl.duree) ? Number(pl.duree).toFixed(1) + ' s' : 'interactif'}</div></div>
-          <div class="actions">${mobile ? `<button data-a="haut" title="Monter">▲</button><button data-a="bas" title="Descendre">▼</button><button data-a="dup" title="Dupliquer">⧉</button><button data-a="suppr" title="Supprimer">✕</button>` : ''}</div>
+          <div style="min-width:0"><div class="role ${mobile || amovible ? '' : 'fixe'}">${k + 1}. ${ROLES[pl.role] || pl.role}</div><div class="resume">${esc(textes || '—')}</div><div class="muet">${Number(pl.duree) ? Number(pl.duree).toFixed(1) + ' s' : 'interactif'}</div></div>
+          <div class="actions">${mobile ? `<button data-a="haut" title="Monter">▲</button><button data-a="bas" title="Descendre">▼</button><button data-a="dup" title="Dupliquer">⧉</button><button data-a="suppr" title="Supprimer">✕</button>` : amovible ? `<button data-a="suppr" title="Supprimer la confirmation (l'invitation passera directement au remerciement)">✕</button>` : ''}</div>
         </div>`;
-      }).join('') + `<div class="pile" style="margin-top:6px"><button class="btn petit" id="ajout-plan">+ Plan intermédiaire</button><button class="btn petit ia" id="finaliser-tout">✨ Composer tous les plans avec l'IA</button></div>`;
+      }).join('') + `<div class="pile" style="margin-top:6px"><button class="btn petit" id="ajout-plan">+ Plan intermédiaire</button>${p.plans.some(x => x.role === 'confirmation') ? '' : '<button class="btn petit" id="ajout-confirmation" title="Remettre le plan où les invités confirment leur présence">+ Confirmation</button>'}<button class="btn petit ia" id="finaliser-tout">✨ Composer tous les plans avec l'IA</button></div>`;
       $$('.plan-carte', col).forEach(c => c.onclick = e => {
         const k = Number(c.dataset.k), a = e.target.dataset.a;
         if (a) {
@@ -2899,6 +2899,10 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
           if (a === 'haut' && k > 0 && p.plans[k - 1].role === 'intermediaire') { snapshot(); [p.plans[k - 1], p.plans[k]] = [p.plans[k], p.plans[k - 1]]; E.i = k - 1; }
           if (a === 'bas' && p.plans[k + 1] && p.plans[k + 1].role === 'intermediaire') { snapshot(); [p.plans[k + 1], p.plans[k]] = [p.plans[k], p.plans[k + 1]]; E.i = k + 1; }
           if (a === 'dup') { snapshot(); const cp = JSON.parse(JSON.stringify(p.plans[k])); cp.id = uid(); cp.calques.forEach(c => c.id = uid()); p.plans.splice(k + 1, 0, cp); E.i = k + 1; }
+          if (a === 'suppr' && p.plans[k].role === 'confirmation') {
+            if (!confirm('Supprimer le plan de confirmation ?\n\nLes invités ne pourront plus répondre depuis l\'invitation : le film passera directement au remerciement. Vous pourrez le remettre avec « + Confirmation ».')) return;
+            snapshot(); p.plans.splice(k, 1); E.i = Math.max(0, k - 1); E.sel = null; enregistrer(p); afficher(); return;
+          }
           if (a === 'suppr') { if (inter.length <= 1) return toast('Il faut au moins un plan intermédiaire'); if (!confirm('Supprimer ce plan ?')) return; snapshot(); p.plans.splice(k, 1); E.i = Math.max(0, k - 1); }
           E.sel = null; enregistrer(p); afficher(); return;
         }
@@ -2906,12 +2910,21 @@ Sary: Jobily faha-10 taona mariazy — Batemy`;
       });
       $('#ajout-plan').onclick = () => {
         snapshot();
-        const pos = p.plans[E.i].role === 'intermediaire' || p.plans[E.i].role === 'ouverture' ? E.i + 1 : p.plans.findIndex(x => x.role === 'confirmation');
+        const finFilm = () => { const c = p.plans.findIndex(x => x.role === 'confirmation'); if (c >= 0) return c; const r = p.plans.findIndex(x => x.role === 'remerciement'); return r >= 0 ? r : p.plans.length; };
+        const pos = p.plans[E.i].role === 'intermediaire' || p.plans[E.i].role === 'ouverture' ? E.i + 1 : finFilm();
         const f = fondsDe(p).find(x => x.usage === 'programme') || fondsDe(p)[0];
         p.plans.splice(pos, 0, { id: uid(), role: 'intermediaire', duree: 6, fond: { media: f.src, boucle: true, assombrir: 0, eclaircir: 0 }, transition: { type: 'fondu', duree: 0.8 }, calques: [{ id: uid(), type: 'texte', texte: 'Nouveau texte', x: f.zone ? f.zone.x : 50, y: 50, largeur: 60, police: 'Cormorant Garamond', taille: 4.4, couleur: p.style.couleur, ombre: true, align: 'center', debut: 0.4, animation: 'fondu-montee' }] });
         E.i = pos; E.sel = null; enregistrer(p); eng.precharger().then(afficher);
       };
       $('#finaliser-tout').onclick = () => modaleComposerTout(E);
+      const ac = $('#ajout-confirmation');
+      if (ac) ac.onclick = () => {   // plan de confirmation par défaut (comme à la création d'un événement), juste avant le remerciement
+        const modele = (Fabrique.genererPlans(p.fiche, fondsDe(p)) || []).find(x => x.role === 'confirmation');
+        if (!modele) return toast('Impossible de recréer la confirmation');
+        snapshot();
+        const r = p.plans.findIndex(x => x.role === 'remerciement'), pos = r >= 0 ? r : p.plans.length;
+        p.plans.splice(pos, 0, modele); E.i = pos; E.sel = null; enregistrer(p); eng.precharger().then(afficher); toast('Plan de confirmation remis');
+      };
     }
 
     /* Réglages du plan et des calques */
