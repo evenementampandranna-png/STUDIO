@@ -3,7 +3,7 @@
  "slug": "invitation-7uj2",
  "version": 1,
  "cree": "2026-12-18T11:53:05.344Z",
- "modifie": "2026-12-19T06:10:34.487Z",
+ "modifie": "2026-12-19T10:58:36.255Z",
  "fiche": {
   "titre": "Invitation",
   "type": "",
@@ -60,7 +60,7 @@
    "role": "ouverture",
    "duree": 8,
    "fond": {
-    "media": "medias/m0zelvegh.mp4",
+    "media": "medias/mi32z9g97.mp4",
     "boucle": true,
     "assombrir": 0,
     "eclaircir": 0
@@ -90,23 +90,7 @@
    "role": "intermediaire",
    "duree": 7,
    "fond": {
-    "media": "medias/ma07y54r4.mp4",
-    "boucle": true,
-    "assombrir": 0,
-    "eclaircir": 0
-   },
-   "transition": {
-    "type": "fondu",
-    "duree": 0.8
-   },
-   "calques": []
-  },
-  {
-   "id": "ob15c4jz",
-   "role": "intermediaire",
-   "duree": 8,
-   "fond": {
-    "media": "medias/m6lxndwik.mp4",
+    "media": "medias/m6fz03u6m.mp4",
     "boucle": true,
     "assombrir": 0,
     "eclaircir": 0
@@ -136,7 +120,7 @@
   {
    "id": "99244quf",
    "role": "intermediaire",
-   "duree": 8,
+   "duree": 10,
    "fond": {
     "media": "medias/mue1qtzy8.mp4",
     "boucle": true,
@@ -152,7 +136,7 @@
   {
    "id": "vlu905s8",
    "role": "intermediaire",
-   "duree": 7,
+   "duree": 10,
    "fond": {
     "media": "medias/mgrebgmvs.mp4",
     "boucle": true,
@@ -168,7 +152,7 @@
   {
    "id": "l1s0lvrb",
    "role": "intermediaire",
-   "duree": 8,
+   "duree": 12,
    "fond": {
     "media": "medias/mlfkcq28h.mp4",
     "boucle": true,
@@ -182,9 +166,41 @@
    "calques": []
   },
   {
+   "id": "y190471y",
+   "role": "intermediaire",
+   "duree": 8,
+   "fond": {
+    "media": "medias/mblfa5pqi.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
+   "id": "ob15c4jz",
+   "role": "intermediaire",
+   "duree": 8,
+   "fond": {
+    "media": "medias/mkp7vk50h.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
    "id": "98hai0a2",
    "role": "intermediaire",
-   "duree": 7,
+   "duree": 12,
    "fond": {
     "media": "medias/mn8qbpjpe.mp4",
     "boucle": true,
@@ -200,7 +216,7 @@
   {
    "id": "kjp6lok8",
    "role": "intermediaire",
-   "duree": 9,
+   "duree": 10,
    "fond": {
     "media": "medias/m6felzoou.mp4",
     "boucle": true,
@@ -214,9 +230,25 @@
    "calques": []
   },
   {
+   "id": "pjcieef3",
+   "role": "intermediaire",
+   "duree": 6,
+   "fond": {
+    "media": "medias/mze1n2lb4.mp4",
+    "boucle": true,
+    "assombrir": 0,
+    "eclaircir": 0
+   },
+   "transition": {
+    "type": "fondu",
+    "duree": 0.8
+   },
+   "calques": []
+  },
+  {
    "id": "ciut24jw",
    "role": "intermediaire",
-   "duree": 8,
+   "duree": 10,
    "fond": {
     "media": "medias/mtcxd1ijy.mp4",
     "boucle": true,
@@ -328,9 +360,12 @@
   "v": [],
   "h": []
  },
+ "livraison": {
+  "demo": "2026-12-19T06:20:56.941Z"
+ },
  "liens": {},
  "publication": {
-  "date": "2026-12-19T06:20:51.094Z",
+  "date": "2026-12-19T11:13:13.731Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
@@ -341,7 +376,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-19T06:20:51.095Z",
+  "date": "2026-12-19T11:13:13.731Z",
   "studio": "Studio d'invitations"
  }
 }
