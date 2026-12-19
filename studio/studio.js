@@ -5432,6 +5432,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     if (opts.demo) {
       slug = p.slug + '-demo';
       pub.demo = { date: new Date().toISOString(), studio: (conditionsVitrine || CONDITIONS_DEFAUT).studio || '' };
+      if (p.livraison && p.livraison.filmDemo) pub.demo.video = p.livraison.filmDemo;   // film démo téléchargeable depuis le lien
       pub.liens = {}; delete pub.licence; pub.publication = Object.assign({}, pub.publication, { supabase: null, firebase: null });
       // espace organisateur de test : un événement « -demo » à part dans la base, pour que le client essaie tout (ajout d'invités, réponses)
       if (reglages.supabase) {
@@ -5633,7 +5634,17 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
     const b1 = $('#lv-demo'); if (b1) b1.onclick = async () => { b1.disabled = true; try { await publierProjet(p, { demo: true }, etat); p.livraison = Object.assign({}, p.livraison, { demo: new Date().toISOString() }); enregistrer(p); statut('demo_envoyee'); etat('Démo publiée, utilisable tout de suite : ' + lienDemo(p)); ongletPublier(p); toast('Démo publiée'); } catch (err) { etat('Échec : ' + err.message); b1.disabled = false; } };
     const bf = $('#lv-film-demo'); if (bf) bf.onclick = async () => {
       bf.disabled = true; etat('Film démo…');
-      try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.'); }
+      try { eng.filigrane = 'DÉMO'; const mus = p.musique ? await resoudre(p.musique.src) : null; const r = await eng.exporterFilm({ musique: mus, debut: p.musique ? Number(p.musique.debut) || 0 : 0, fin: p.musique ? Number(p.musique.fin) || 0 : 0, volume: p.musique ? p.musique.volume : 0.8, etape: etat, progres: v => etat('Film démo… ' + Math.round(v * 100) + ' %') }); telecharger(p.slug + '-DEMO.' + r.extension, r.blob); etat('Film démo prêt (marqué DÉMO), à envoyer au client pour validation.');
+        // on le met aussi en ligne : le client peut le télécharger depuis le lien démo (bouton « Télécharger la vidéo »)
+        try {
+          etat('Film démo : mise en ligne pour le lien démo…');
+          const chemin = 'medias/demo-' + p.slug + '.' + r.extension;
+          await GitHub.envoyer(chemin, r.blob, 'Film démo ' + (p.fiche.titre || p.slug));
+          p.livraison = Object.assign({}, p.livraison, { filmDemo: chemin }); enregistrer(p);
+          if (L.demo) { try { const slug = p.slug + '-demo', j = JSON.parse(await GitHub.lireTexte('projets/' + slug + '.json')); j.demo = Object.assign({}, j.demo, { video: chemin });
+            await GitHub.envoyer('projets/' + slug + '.json', JSON.stringify(j, null, 1), 'Démo ' + (p.fiche.titre || slug) + ' : film'); await GitHub.envoyer('projets/' + slug + '.js', enJS(slug, j), 'Démo ' + (p.fiche.titre || slug) + ' : film (js)'); } catch (e) {} }
+          etat('Film démo prêt et téléchargeable depuis le lien démo (bouton « ⬇ Télécharger la vidéo »).');
+        } catch (e) { etat('Film démo prêt (téléchargé ici) — mise en ligne impossible : ' + e.message); } }
       catch (err) { etat('Erreur : ' + err.message); } eng.filigrane = null; bf.disabled = false;
     };
     const ch = $('#lv-cp-hote-demo'); if (ch) ch.onclick = () => { copier(lienHoteDemo(p)); toast('Lien de l\'espace organisateur (test) copié'); };

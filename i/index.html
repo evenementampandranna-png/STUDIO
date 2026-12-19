@@ -52,10 +52,10 @@
 <button id="son" aria-label="Son">♪</button><button id="pause" aria-label="Pause">❚❚</button>
 <div id="bandeau" role="dialog"></div>
 <div id="erreur"></div>
-<script src="../config.js?v=202612181524"></script>
-<script src="../moteur/moteur.js?v=202612181524"></script>
-<script src="../moteur/fabrique.js?v=202612181524"></script>
-<script src="../moteur/base.js?v=202612181524"></script>
+<script src="../config.js?v=202612191011"></script>
+<script src="../moteur/moteur.js?v=202612191011"></script>
+<script src="../moteur/fabrique.js?v=202612191011"></script>
+<script src="../moteur/base.js?v=202612191011"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -252,6 +252,13 @@
     const bd = document.createElement('div'); bd.id = 'bandeau-demo';
     bd.textContent = sbConf ? (fiche.langue === 'mg' ? 'Fanandramana (DÉMO)' : 'Version de démonstration') : fiche.langue === 'mg' ? 'Fanandramana (DÉMO) — tsy voatahiry ny valiny' : 'Version de démonstration — les réponses ne sont pas enregistrées';
     document.body.appendChild(bd);
+    if (projet.demo.video) {   // film démo (marqué DÉMO) que le client peut télécharger
+      const a = document.createElement('a'); a.id = 'dl-demo'; a.target = '_blank'; a.rel = 'noopener';
+      a.download = (slug || 'invitation') + '-DEMO.' + String(projet.demo.video).split('.').pop();
+      a.textContent = fiche.langue === 'mg' ? '⬇ Haka ny vidéo' : fiche.langue === 'en' ? '⬇ Download the video' : '⬇ Télécharger la vidéo';
+      a.style.cssText = 'position:fixed;right:12px;bottom:16px;z-index:26;background:rgba(122,31,43,.94);color:#fff;font:600 14px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      resoudre(projet.demo.video).then(u => { a.href = u; document.body.appendChild(a); }).catch(() => {});
+    }
   }
   // Comme dans le studio et la démo : sans réponse, le film continue tout seul jusqu'au remerciement (après 10 s sur la confirmation).
   // L'invité qui n'a pas encore répondu garde un bouton pour revenir répondre.
