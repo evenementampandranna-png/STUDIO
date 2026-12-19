@@ -4736,6 +4736,7 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
   /* ---------- Publication : outils communs (invitation, vitrine, page Équipe) ---------- */
   const srcsEquipe = p => [...new Set(p.plans.flatMap(pl => [pl.fond && pl.fond.media].concat((pl.calques || []).map(c => c.media))).concat(p.musique ? [p.musique.src] : []).filter(src => Equipe.estUrl(src)))];
   async function copierFichiersEquipe(srcs, suivi) {
+    const manquants = [];   // fichiers supprimés de la bibliothèque d'équipe : on ne bloque plus toute la publication
     for (const src of srcs) {
       suivi && suivi('Copie du fichier d\'équipe ' + src.split('/').pop() + '…');
       const nom = 'medias/eq-' + src.split('/').pop();
@@ -4749,7 +4750,8 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
           const garde = setInterval(() => { if (Date.now() - dernier > 45000) ctl.abort(); }, 5000);
           try {
             const r = await fetch(Equipe.actuelle(src), { signal: ctl.signal });
-            if (!r.ok) throw new Error('Fichier d\'équipe introuvable (' + r.status + ')' + (r.status === 402 ? ' — espace d\'équipe bloqué' : ''));
+            if (r.status === 400 || r.status === 404) { manquants.push(src); continue; }
+            if (!r.ok) throw new Error('Fichier d\'équipe introuvable : ' + decodeURIComponent(src.split('/').pop()) + ' (' + r.status + ')' + (r.status === 402 ? ' — espace d\'équipe bloqué' : ''));
             const total = Number(r.headers.get('content-length')) || 0, parts = []; let n = 0;
             const lec = r.body.getReader();
             for (;;) { const { done, value } = await lec.read(); if (done) break; parts.push(value); n += value.length; dernier = Date.now(); suivi && suivi('Copie du fichier d\'équipe ' + src.split('/').pop() + ' : ' + (n / 1e6).toFixed(1) + (total ? ' / ' + (total / 1e6).toFixed(1) : '') + ' Mo…'); }
@@ -4761,6 +4763,14 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         await GitHub.envoyer(nom, b, 'Fichier d\'équipe ' + src.split('/').pop());
       }
     }
+    return manquants;
+  }
+  // où un fichier est utilisé dans l'invitation (pour dire quoi remplacer)
+  function ouUtilise(p, src) {
+    const l = [];
+    (p.plans || []).forEach((pl, k) => { if (pl.fond && pl.fond.media === src) l.push('fond du plan ' + (k + 1)); if ((pl.calques || []).some(c => c.media === src)) l.push('image/vidéo du plan ' + (k + 1)); });
+    if (p.musique && p.musique.src === src) l.push('musique');
+    return l.join(', ') || 'invitation';
   }
   // Ne renvoie une liste vide que si le fichier n'existe pas encore (sinon on effacerait la vitrine)
   // Met un film de l'équipe sur la vitrine du site
@@ -5423,7 +5433,10 @@ Important : écris comme un traducteur natif qui rédige un vrai faire-part dans
         p.base_a_faire = true; avert.push('la base des invités est indisponible (' + (baseBloquee(e) ? 'quota Supabase dépassé' : 'pas de connexion') + ') : l\'invitation est en ligne, mais les réponses et l\'espace organisateur marcheront dès que la base sera débloquée (reliée automatiquement)');
       }
     }
-    try { await copierFichiersEquipe(srcsEquipe(p), etat); }
+    try {
+      const manquants = await copierFichiersEquipe(srcsEquipe(p), etat);
+      if (manquants.length) avert.push('fichier(s) supprimé(s) de la bibliothèque d\'équipe, à remplacer puis republier : ' + manquants.map(src => '« ' + decodeURIComponent(src.split('/').pop()) + ' » (' + ouUtilise(p, src) + ')').join(' ; '));
+    }
     catch (e) { if (!baseBloquee(e)) throw e; avert.push('des photos / vidéos de la bibliothèque d\'équipe n\'ont pas pu être copiées (espace d\'équipe bloqué) : republiez après le déblocage'); }
     if (avert.length) { toast('Publiée, mais ' + avert.join(' ; '), 12000); etat('⚠ ' + avert.join(' ; ')); }
     etat('Envoi de l\'invitation…');
