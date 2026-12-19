@@ -3,7 +3,7 @@
  "slug": "invitation-7uj2",
  "version": 1,
  "cree": "2026-12-18T11:53:05.344Z",
- "modifie": "2026-12-19T10:58:36.255Z",
+ "modifie": "2026-12-19T11:16:36.665Z",
  "fiche": {
   "titre": "Invitation",
   "type": "",
@@ -200,7 +200,7 @@
   {
    "id": "98hai0a2",
    "role": "intermediaire",
-   "duree": 12,
+   "duree": 10,
    "fond": {
     "media": "medias/mn8qbpjpe.mp4",
     "boucle": true,
@@ -361,11 +361,11 @@
   "h": []
  },
  "livraison": {
-  "demo": "2026-12-19T06:20:56.941Z"
+  "demo": "2026-12-19T11:13:19.941Z"
  },
  "liens": {},
  "publication": {
-  "date": "2026-12-19T11:13:13.731Z",
+  "date": "2026-12-19T11:22:47.781Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
@@ -376,7 +376,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-19T11:13:13.731Z",
+  "date": "2026-12-19T11:22:47.781Z",
   "studio": "Studio d'invitations"
  }
 }
