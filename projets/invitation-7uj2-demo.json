@@ -3,7 +3,7 @@
  "slug": "invitation-7uj2",
  "version": 1,
  "cree": "2026-12-18T11:53:05.344Z",
- "modifie": "2026-12-19T11:16:36.665Z",
+ "modifie": "2026-12-21T07:11:11.341Z",
  "fiche": {
   "titre": "Invitation",
   "type": "",
@@ -58,9 +58,9 @@
   {
    "id": "dnh4ndx2",
    "role": "ouverture",
-   "duree": 8,
+   "duree": 6.7,
    "fond": {
-    "media": "medias/mi32z9g97.mp4",
+    "media": "medias/mpl12wiu6.mp4",
     "boucle": true,
     "assombrir": 0,
     "eclaircir": 0
@@ -234,7 +234,7 @@
    "role": "intermediaire",
    "duree": 6,
    "fond": {
-    "media": "medias/mze1n2lb4.mp4",
+    "media": "medias/mwzt13q3y.mp4",
     "boucle": true,
     "assombrir": 0,
     "eclaircir": 0
@@ -361,11 +361,11 @@
   "h": []
  },
  "livraison": {
-  "demo": "2026-12-19T11:13:19.941Z"
+  "demo": "2026-12-19T11:22:53.310Z"
  },
  "liens": {},
  "publication": {
-  "date": "2026-12-19T11:22:47.781Z",
+  "date": "2026-12-21T07:15:58.959Z",
   "firebase": null,
   "supabase": {
    "url": "https://wckwwupnidcnufnlclbw.supabase.co",
@@ -376,7 +376,7 @@
   "fr"
  ],
  "demo": {
-  "date": "2026-12-19T11:22:47.781Z",
+  "date": "2026-12-21T07:15:58.960Z",
   "studio": "Studio d'invitations"
  }
 }
